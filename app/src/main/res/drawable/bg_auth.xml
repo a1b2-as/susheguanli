@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 登录页、注册页背景：浅绿到白的渐变，加两个半透明的圆点缀 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:endColor="#FFFFFF"
+                android:startColor="#DCEFE7" />
+        </shape>
+    </item>
+    <item
+        android:width="320dp"
+        android:height="320dp"
+        android:gravity="top|end"
+        android:right="-140dp"
+        android:top="-140dp">
+        <shape android:shape="oval">
+            <solid android:color="#2656AB91" />
+        </shape>
+    </item>
+    <item
+        android:width="260dp"
+        android:height="260dp"
+        android:bottom="-120dp"
+        android:gravity="bottom|start"
+        android:left="-110dp">
+        <shape android:shape="oval">
+            <solid android:color="#1F56AB91" />
+        </shape>
+    </item>
+</layer-list>

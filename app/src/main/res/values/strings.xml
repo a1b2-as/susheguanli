@@ -1,0 +1,181 @@
+<resources>
+    <string name="app_name">宿舍管理</string>
+
+    <!-- 通用 -->
+    <string name="cancel">取消</string>
+    <string name="ok">知道了</string>
+    <string name="save">保存</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+
+    <!-- 登录 / 注册 -->
+    <string name="login_title">学生宿舍管理系统</string>
+    <string name="login">登录</string>
+    <string name="register">注册</string>
+    <string name="hint_username">请输入用户名</string>
+    <string name="hint_password">请输入密码</string>
+    <string name="hint_username_rule">用户名（3～20 位字母、数字或下划线）</string>
+    <string name="hint_password_rule">密码（6～20 位）</string>
+    <string name="hint_password_confirm">再次输入密码</string>
+    <string name="logging_in">登录中…</string>
+    <string name="keep_login">保持登录</string>
+    <string name="msg_login_ok">欢迎，%1$s</string>
+    <string name="msg_register_ok">注册成功，请登录</string>
+    <string name="err_username_empty">请输入用户名</string>
+    <string name="err_username_format">用户名为 3～20 位字母、数字或下划线</string>
+    <string name="err_password_empty">请输入密码</string>
+    <string name="err_password_length">密码长度为 6～20 位</string>
+    <string name="err_password_mismatch">两次输入的密码不一致</string>
+    <string name="err_username_taken">该用户名已被注册</string>
+    <string name="err_login_failed">用户名或密码错误</string>
+
+    <!-- 主页 -->
+    <string name="main_welcome">学生宿舍管理\n欢迎您，%1$s</string>
+    <string name="menu_dorms">宿舍管理</string>
+    <string name="menu_students">学生管理</string>
+    <string name="menu_stats">统计</string>
+    <string name="logout">退出登录</string>
+    <string name="logout_title">退出登录</string>
+    <string name="logout_confirm">退出</string>
+    <string name="logout_message">确定要退出登录吗？</string>
+    <string name="msg_logout_ok">已退出登录</string>
+
+    <!-- 宿舍列表 -->
+    <string name="dorm_list_title">宿舍管理</string>
+    <string name="dorm_search_hint">搜索楼栋或房间号</string>
+    <string name="all_buildings">全部</string>
+    <string name="dorm_summary">共 %1$d 间宿舍，空床 %2$d 个</string>
+    <string name="dorm_empty">还没有宿舍，点右下角的 + 添加</string>
+    <string name="dorm_empty_filtered">没有符合条件的宿舍</string>
+    <string name="dorm_male">男寝</string>
+    <string name="dorm_female">女寝</string>
+    <string name="dorm_item_detail">%1$d 楼 · %2$d 人间</string>
+    <string name="dorm_occupancy_ratio">%1$d / %2$d</string>
+    <string name="dorm_full">已满</string>
+    <string name="dorm_vacant_beds">空 %1$d 床</string>
+
+    <!-- 宿舍详情 -->
+    <string name="label_building">楼栋</string>
+    <string name="label_room">房间</string>
+    <string name="label_type">类型</string>
+    <string name="label_occupancy">入住</string>
+    <string name="label_note">备注</string>
+    <string name="dorm_room_with_floor">%1$s（%2$d 楼）</string>
+    <string name="dorm_type">%1$s · %2$d 人间</string>
+    <string name="dorm_occupancy_detail">已住 %1$d 人，空 %2$d 床</string>
+    <string name="dorm_occupancy_full">已住 %1$d 人，已满</string>
+    <string name="beds_title">床位</string>
+    <string name="bed_number">%1$d 号床</string>
+    <string name="bed_empty">空床</string>
+    <string name="bed_resident">%1$s（%2$s）</string>
+    <string name="dorm_delete_title">删除宿舍</string>
+    <string name="dorm_delete_message">确定删除 %1$s 吗？删除后无法恢复。</string>
+    <string name="msg_dorm_deleted">宿舍已删除</string>
+    <string name="err_dorm_not_empty">宿舍里还有学生，不能删除。请先把学生调到别的宿舍或办理退宿。</string>
+
+    <!-- 宿舍新增 / 编辑 -->
+    <string name="dorm_add">新增宿舍</string>
+    <string name="dorm_edit">编辑宿舍</string>
+    <string name="hint_building">楼栋</string>
+    <string name="helper_building">例如：1号楼、西区3栋</string>
+    <string name="hint_room">房间号</string>
+    <string name="hint_floor">楼层</string>
+    <string name="helper_floor">留空按房间号推算</string>
+    <string name="hint_capacity">床位数</string>
+    <string name="helper_capacity">1～12 个床位</string>
+    <string name="hint_note">备注（选填）</string>
+    <string name="msg_dorm_added">宿舍已添加</string>
+    <string name="msg_dorm_updated">宿舍已更新</string>
+    <string name="err_building_empty">请输入楼栋</string>
+    <string name="err_building_too_long">楼栋名称不超过 20 个字</string>
+    <string name="err_room_empty">请输入房间号</string>
+    <string name="err_room_format">房间号只能包含字母、数字和 -</string>
+    <string name="err_room_duplicate">这栋楼已经有这个房间号了</string>
+    <string name="err_floor_empty">无法从房间号推算楼层，请填写</string>
+    <string name="err_floor_range">楼层为 1～50</string>
+    <string name="err_capacity_range">床位数为 1～12</string>
+    <string name="err_capacity_below_occupied">有学生住在更靠后的床位上，床位数不能改得这么少</string>
+    <string name="err_gender_empty">请选择男寝或女寝</string>
+    <string name="err_gender_locked">宿舍里有学生时不能更改男女寝</string>
+    <string name="err_dorm_missing">宿舍不存在，可能已被删除</string>
+    <string name="bed_pick_student">%1$s · %2$d 号床</string>
+    <string name="bed_no_candidates">没有还未分配宿舍的%1$s生。可以先到“学生管理”里添加学生。</string>
+
+    <!-- 学生 -->
+    <string name="gender_male">男</string>
+    <string name="gender_female">女</string>
+    <string name="student_list_title">学生管理</string>
+    <string name="student_search_hint">搜索姓名、学号或班级</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_checked_in">已入住</string>
+    <string name="filter_unassigned">未分配</string>
+    <string name="student_summary">共 %1$d 名学生，未分配宿舍 %2$d 名</string>
+    <string name="student_empty">还没有学生，点右下角的 + 添加</string>
+    <string name="student_empty_filtered">没有符合条件的学生</string>
+    <string name="student_item_detail">%1$s · %2$s</string>
+    <string name="student_unassigned">未分配宿舍</string>
+    <string name="label_student_no">学号</string>
+    <string name="label_gender">性别</string>
+    <string name="label_class">班级</string>
+    <string name="label_phone">电话</string>
+    <string name="student_dorm_title">住宿</string>
+    <string name="student_dorm_bed">%1$s · %2$d 号床</string>
+    <string name="student_check_in_date">入住日期 %1$s</string>
+    <string name="action_assign">分配宿舍</string>
+    <string name="action_move">调换宿舍</string>
+    <string name="action_check_out">退宿</string>
+    <string name="check_out_message">确定为 %1$s 办理退宿吗？将从 %2$s 搬出，床位会空出来。</string>
+    <string name="msg_checked_out">已办理退宿</string>
+    <string name="student_delete_title">删除学生</string>
+    <string name="student_delete_message">确定删除 %1$s 吗？删除后无法恢复。</string>
+    <string name="msg_student_deleted">学生已删除</string>
+
+    <string name="student_add">新增学生</string>
+    <string name="student_edit">编辑学生</string>
+    <string name="hint_student_no">学号</string>
+    <string name="hint_name">姓名</string>
+    <string name="hint_class">班级（选填）</string>
+    <string name="hint_phone">手机号（选填）</string>
+    <string name="msg_student_added">学生已添加</string>
+    <string name="msg_student_updated">学生信息已更新</string>
+    <string name="err_student_no_empty">请输入学号</string>
+    <string name="err_student_no_format">学号为 4～20 位字母或数字</string>
+    <string name="err_student_no_duplicate">这个学号已经存在</string>
+    <string name="err_name_empty">请输入姓名</string>
+    <string name="err_name_too_long">姓名不超过 20 个字</string>
+    <string name="err_student_gender_empty">请选择性别</string>
+    <string name="err_student_gender_locked">已入住的学生不能修改性别，请先办理退宿</string>
+    <string name="err_class_too_long">班级不超过 30 个字</string>
+    <string name="err_phone_format">请输入 11 位手机号</string>
+    <string name="err_student_missing">学生不存在，可能已被删除</string>
+
+    <!-- 分配床位 -->
+    <string name="assign_title">分配宿舍</string>
+    <string name="assign_hint">为 %1$s（%2$s）选择宿舍，下面只列出还有空床的%3$s</string>
+    <string name="assign_no_dorms">没有还有空床的宿舍。可以到“宿舍管理”里添加宿舍或增加床位。</string>
+    <string name="assign_pick_bed">%1$s · 选择床位</string>
+    <string name="msg_assigned">已安排入住</string>
+    <string name="err_assign_not_found">学生或宿舍不存在</string>
+    <string name="err_assign_gender">性别和宿舍的男女寝不符</string>
+    <string name="err_assign_bed_range">床位号超出范围</string>
+    <string name="err_assign_bed_taken">这个床位已经有人了，请换一个</string>
+    <string name="err_assign_same_bed">已经住在这个床位上了</string>
+
+    <!-- 统计 -->
+    <string name="stats_title">统计</string>
+    <string name="stats_empty">还没有宿舍和学生，先去添加吧</string>
+    <string name="stats_beds">总床位</string>
+    <string name="stats_occupied">已入住</string>
+    <string name="stats_vacant">空床</string>
+    <string name="stats_rate">入住率</string>
+    <string name="percent">%1$d%%</string>
+    <string name="stats_students_title">学生</string>
+    <string name="stats_students">共 %1$d 名学生，已入住 %2$d 名，未分配宿舍 %3$d 名（男 %4$d，女 %5$d）</string>
+    <string name="stats_students_all_housed">共 %1$d 名学生，全部已安排宿舍</string>
+    <string name="stats_shortage">%1$s生还有 %2$d 人未分配，但%3$s只剩 %4$d 个空床，还差 %5$d 个床位</string>
+    <string name="stats_gender_title">男寝 / 女寝</string>
+    <string name="stats_building_title">按楼栋</string>
+    <string name="stats_row_detail">%1$d 间 · 床位 %2$d · 已住 %3$d · 空 %4$d</string>
+    <string name="stats_none">—</string>
+    <string name="stats_no_dorms">还没有这类宿舍</string>
+</resources>

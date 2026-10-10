@@ -1,0 +1,70 @@
+package com.ljx.susheguanli.data.dao;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Delete;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+import androidx.room.Update;
+
+import com.ljx.susheguanli.data.entity.Student;
+import com.ljx.susheguanli.data.entity.StudentWithDorm;
+
+import java.util.List;
+
+@Dao
+public interface StudentDao {
+    /** 列表筛选：全部 */
+    int STATUS_ALL = 0;
+    /** 列表筛选：已入住 */
+    int STATUS_CHECKED_IN = 1;
+    /** 列表筛选：未分配宿舍 */
+    int STATUS_UNASSIGNED = 2;
+
+    /** 学号重复，或床位已被占用时抛出 SQLiteConstraintException */
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    long insert(Student student);
+
+    /** 学号重复，或床位已被占用时抛出 SQLiteConstraintException */
+    @Update
+    int update(Student student);
+
+    @Delete
+    int delete(Student student);
+
+    @Query("SELECT * FROM students WHERE id = :id")
+    Student getById(long id);
+
+    @Query("SELECT * FROM students WHERE dormId = :dormId ORDER BY bedNo")
+    LiveData<List<Student>> observeByDorm(long dormId);
+
+    @Query("SELECT COUNT(*) FROM students WHERE dormId = :dormId")
+    int countByDorm(long dormId);
+
+    /** 某宿舍已被占用的床位号 */
+    @Query("SELECT bedNo FROM students WHERE dormId = :dormId AND bedNo IS NOT NULL ORDER BY bedNo")
+    List<Integer> occupiedBeds(long dormId);
+
+    /**
+     * 学生列表。
+     *
+     * @param status  STATUS_ALL / STATUS_CHECKED_IN / STATUS_UNASSIGNED
+     * @param keyword 按姓名、学号、班级模糊搜索，传 "" 表示不过滤
+     */
+    @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
+            + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id "
+            + "WHERE (:status = 0 OR (:status = 1 AND s.dormId IS NOT NULL) OR (:status = 2 AND s.dormId IS NULL)) "
+            + "AND (s.name LIKE '%' || :keyword || '%' OR s.studentNo LIKE '%' || :keyword || '%' "
+            + "OR IFNULL(s.className, '') LIKE '%' || :keyword || '%') "
+            + "ORDER BY s.studentNo")
+    LiveData<List<StudentWithDorm>> observeList(int status, String keyword);
+
+    @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
+            + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id WHERE s.id = :id")
+    LiveData<StudentWithDorm> observeById(long id);
+
+    /** 还没分配宿舍的某性别学生，给空床安排人时用 */
+    @Query("SELECT * FROM students WHERE dormId IS NULL AND gender = :gender ORDER BY studentNo")
+    List<Student> unassigned(String gender);
+}

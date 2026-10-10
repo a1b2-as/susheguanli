@@ -1,0 +1,147 @@
+package com.ljx.susheguanli.student;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.data.entity.Gender;
+import com.ljx.susheguanli.data.entity.Student;
+import com.ljx.susheguanli.data.entity.StudentWithDorm;
+import com.ljx.susheguanli.dorm.DormDetailActivity;
+
+/**
+ * 学生详情：基本信息、所在宿舍；分配宿舍 / 调宿、退宿；右上角编辑、删除。
+ */
+public class StudentDetailActivity extends AppCompatActivity {
+    public static final String EXTRA_STUDENT_ID = "studentId";
+
+    private StudentDetailViewModel viewModel;
+    private MaterialToolbar toolbar;
+    private StudentWithDorm current;
+    private long studentId;
+    private boolean deleting;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_student_detail);
+        studentId = getIntent().getLongExtra(EXTRA_STUDENT_ID, 0);
+
+        toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_edit_delete);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_edit) {
+                startActivity(new Intent(this, StudentEditActivity.class)
+                        .putExtra(StudentEditActivity.EXTRA_STUDENT_ID, studentId));
+                return true;
+            } else if (item.getItemId() == R.id.action_delete) {
+                confirmDelete();
+                return true;
+            }
+            return false;
+        });
+
+        findViewById(R.id.btn_assign).setOnClickListener(v -> startActivity(
+                new Intent(this, AssignBedActivity.class).putExtra(AssignBedActivity.EXTRA_STUDENT_ID, studentId)));
+        findViewById(R.id.btn_check_out).setOnClickListener(v -> confirmCheckOut());
+        findViewById(R.id.dorm_card).setOnClickListener(v -> {
+            if (current != null && current.student.isCheckedIn()) {
+                startActivity(new Intent(this, DormDetailActivity.class)
+                        .putExtra(DormDetailActivity.EXTRA_DORM_ID, current.student.dormId));
+            }
+        });
+
+        viewModel = new ViewModelProvider(this).get(StudentDetailViewModel.class);
+        viewModel.init(studentId);
+        viewModel.student().observe(this, s -> {
+            if (s == null) {
+                if (!deleting) {
+                    finish();
+                }
+                return;
+            }
+            current = s;
+            show(s);
+        });
+        viewModel.message().observe(this, event -> {
+            Integer msg = event.getContentIfNotHandled();
+            if (msg != null) {
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+            }
+        });
+        viewModel.deleted().observe(this, event -> {
+            if (event.getContentIfNotHandled() != null) {
+                Toast.makeText(this, R.string.msg_student_deleted, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
+
+    private void show(StudentWithDorm item) {
+        Student s = item.student;
+        toolbar.setTitle(s.name);
+        ((TextView) findViewById(R.id.student_no)).setText(s.studentNo);
+        ((TextView) findViewById(R.id.gender)).setText(Gender.label(s.gender));
+        showOptional(R.id.class_row, R.id.class_name, s.className);
+        showOptional(R.id.phone_row, R.id.phone, s.phone);
+
+        TextView dorm = findViewById(R.id.dorm);
+        TextView checkIn = findViewById(R.id.check_in);
+        MaterialButton assign = findViewById(R.id.btn_assign);
+        if (s.isCheckedIn()) {
+            dorm.setText(getString(R.string.student_dorm_bed, item.dormName(), s.bedNo));
+            checkIn.setText(getString(R.string.student_check_in_date, s.checkInDate));
+            checkIn.setVisibility(View.VISIBLE);
+            assign.setText(R.string.action_move);
+        } else {
+            dorm.setText(R.string.student_unassigned);
+            checkIn.setVisibility(View.GONE);
+            assign.setText(R.string.action_assign);
+        }
+        findViewById(R.id.btn_check_out).setVisibility(s.isCheckedIn() ? View.VISIBLE : View.GONE);
+    }
+
+    private void showOptional(int rowId, int valueId, String value) {
+        boolean has = !TextUtils.isEmpty(value);
+        findViewById(rowId).setVisibility(has ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(valueId)).setText(value);
+    }
+
+    private void confirmCheckOut() {
+        if (current == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_check_out)
+                .setMessage(getString(R.string.check_out_message, current.student.name, current.dormName()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.action_check_out, (d, w) -> viewModel.checkOut())
+                .show();
+    }
+
+    private void confirmDelete() {
+        if (current == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.student_delete_title)
+                .setMessage(getString(R.string.student_delete_message, current.student.name))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (d, w) -> {
+                    deleting = true;
+                    viewModel.delete();
+                })
+                .show();
+    }
+}

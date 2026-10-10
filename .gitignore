@@ -1,0 +1,20 @@
+# Gradle 和编译产物
+.gradle/
+build/
+.kotlin/
+
+# 本机配置（SDK 路径因电脑而异）
+/local.properties
+
+# Android Studio 的个人设置
+.idea/
+*.iml
+/captures
+.externalNativeBuild
+.cxx
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 注意：app/schemas/ 要提交，Room 升级数据库时需要用到各版本的表结构

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".SusheApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".auth.LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".auth.RegisterActivity" />
+        <activity android:name=".home.MainActivity" />
+        <activity android:name=".dorm.DormListActivity" />
+        <activity android:name=".dorm.DormDetailActivity" />
+        <activity
+            android:name=".dorm.DormEditActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".student.StudentListActivity" />
+        <activity android:name=".student.StudentDetailActivity" />
+        <activity
+            android:name=".student.StudentEditActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".student.AssignBedActivity" />
+        <activity android:name=".stats.StatsActivity" />
+    </application>
+
+</manifest>

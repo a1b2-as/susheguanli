@@ -1,0 +1,154 @@
+package com.ljx.susheguanli.student;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteConstraintException;
+
+import androidx.annotation.WorkerThread;
+import androidx.lifecycle.LiveData;
+
+import com.ljx.susheguanli.data.AppDatabase;
+import com.ljx.susheguanli.data.dao.DormDao;
+import com.ljx.susheguanli.data.dao.StudentDao;
+import com.ljx.susheguanli.data.entity.Dorm;
+import com.ljx.susheguanli.data.entity.DormWithOccupancy;
+import com.ljx.susheguanli.data.entity.Student;
+import com.ljx.susheguanli.data.entity.StudentWithDorm;
+
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 学生数据的读写，以及入住、调宿、退宿。带 @WorkerThread 的方法必须在后台线程调用。
+ */
+public class StudentRepository {
+    public enum SaveResult { OK, DUPLICATE_NO, GENDER_LOCKED, NOT_FOUND }
+
+    private final AppDatabase db;
+    private final StudentDao studentDao;
+    private final DormDao dormDao;
+
+    public StudentRepository(Context context) {
+        this(AppDatabase.get(context));
+    }
+
+    /** 测试时传入内存数据库 */
+    public StudentRepository(AppDatabase db) {
+        this.db = db;
+        studentDao = db.studentDao();
+        dormDao = db.dormDao();
+    }
+
+    public LiveData<List<StudentWithDorm>> observeList(int status, String keyword) {
+        return studentDao.observeList(status, keyword);
+    }
+
+    public LiveData<StudentWithDorm> observeStudent(long id) {
+        return studentDao.observeById(id);
+    }
+
+    public LiveData<List<DormWithOccupancy>> observeAvailableDorms(String gender) {
+        return dormDao.observeAvailable(gender);
+    }
+
+    @WorkerThread
+    public Student getStudent(long id) {
+        return studentDao.getById(id);
+    }
+
+    @WorkerThread
+    public Dorm getDorm(long id) {
+        return dormDao.getById(id);
+    }
+
+    @WorkerThread
+    public List<Integer> occupiedBeds(long dormId) {
+        return studentDao.occupiedBeds(dormId);
+    }
+
+    @WorkerThread
+    public List<Student> unassigned(String gender) {
+        return studentDao.unassigned(gender);
+    }
+
+    /**
+     * 新增（id 为 0）或更新学生的基本信息。不会改动宿舍和床位。
+     * 已入住的学生不能改性别，否则会和宿舍的男女寝不一致。
+     */
+    @WorkerThread
+    public SaveResult save(Student input) {
+        try {
+            if (input.id == 0) {
+                input.id = studentDao.insert(input);
+                return SaveResult.OK;
+            }
+            Student existing = studentDao.getById(input.id);
+            if (existing == null) {
+                return SaveResult.NOT_FOUND;
+            }
+            if (existing.isCheckedIn() && !existing.gender.equals(input.gender)) {
+                return SaveResult.GENDER_LOCKED;
+            }
+            existing.studentNo = input.studentNo;
+            existing.name = input.name;
+            existing.gender = input.gender;
+            existing.className = input.className;
+            existing.phone = input.phone;
+            studentDao.update(existing);
+            return SaveResult.OK;
+        } catch (SQLiteConstraintException e) {
+            return SaveResult.DUPLICATE_NO;
+        }
+    }
+
+    /** 入住或调宿到指定宿舍的指定床位，入住日期记为今天 */
+    @WorkerThread
+    public BedAssignment.Result assign(long studentId, long dormId, int bedNo) {
+        return assign(studentId, dormId, bedNo, LocalDate.now().toString());
+    }
+
+    @WorkerThread
+    BedAssignment.Result assign(long studentId, long dormId, int bedNo, String date) {
+        // 检查和写入放在同一个事务里，避免两个人同时抢到同一张床
+        return db.runInTransaction(() -> {
+            Student student = studentDao.getById(studentId);
+            Dorm dorm = dormDao.getById(dormId);
+            BedAssignment.Result result = BedAssignment.check(student, dorm, bedNo,
+                    dorm == null ? Collections.emptyList() : studentDao.occupiedBeds(dormId));
+            if (result != BedAssignment.Result.OK) {
+                return result;
+            }
+            student.dormId = dormId;
+            student.bedNo = bedNo;
+            student.checkInDate = date;
+            try {
+                studentDao.update(student);
+            } catch (SQLiteConstraintException e) {
+                return BedAssignment.Result.BED_TAKEN;
+            }
+            return BedAssignment.Result.OK;
+        });
+    }
+
+    /** 退宿：清空宿舍、床位和入住日期 */
+    @WorkerThread
+    public boolean checkOut(long studentId) {
+        Student student = studentDao.getById(studentId);
+        if (student == null || !student.isCheckedIn()) {
+            return false;
+        }
+        student.dormId = null;
+        student.bedNo = null;
+        student.checkInDate = null;
+        studentDao.update(student);
+        return true;
+    }
+
+    @WorkerThread
+    public void delete(long studentId) {
+        Student student = studentDao.getById(studentId);
+        if (student != null) {
+            studentDao.delete(student);
+        }
+    }
+}
