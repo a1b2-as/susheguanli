@@ -1,10 +1,17 @@
 # Gradle 和编译产物
 .gradle/
 build/
+*.apk
+*.aab
 .kotlin/
 
 # 本机配置（SDK 路径因电脑而异）
 /local.properties
+
+# 签名密钥和密码，绝对不能提交
+keystore.properties
+*.jks
+*.keystore
 
 # Android Studio 的个人设置
 .idea/
