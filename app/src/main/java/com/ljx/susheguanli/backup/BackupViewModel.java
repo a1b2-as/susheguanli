@@ -38,6 +38,14 @@ public class BackupViewModel extends AndroidViewModel {
         return repository.observeRecordCount();
     }
 
+    public LiveData<Integer> repairCount() {
+        return repository.observeRepairCount();
+    }
+
+    public LiveData<Integer> inspectionCount() {
+        return repository.observeInspectionCount();
+    }
+
     public LiveData<Boolean> busy() {
         return busy;
     }

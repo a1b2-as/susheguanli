@@ -31,6 +31,8 @@ public class BackupActivity extends AppCompatActivity {
     private Integer dormCount = 0;
     private Integer studentCount = 0;
     private Integer recordCount = 0;
+    private Integer repairCount = 0;
+    private Integer inspectionCount = 0;
 
     private final ActivityResultLauncher<String> exportLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
@@ -67,7 +69,7 @@ public class BackupActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(BackupViewModel.class);
         Runnable updateSummary = () -> summary.setText(getString(
-                R.string.backup_current_summary, dormCount, studentCount, recordCount));
+                R.string.backup_current_summary_ext, dormCount, studentCount, recordCount, repairCount, inspectionCount));
         viewModel.dormCount().observe(this, c -> {
             dormCount = c == null ? 0 : c;
             updateSummary.run();
@@ -78,6 +80,14 @@ public class BackupActivity extends AppCompatActivity {
         });
         viewModel.recordCount().observe(this, c -> {
             recordCount = c == null ? 0 : c;
+            updateSummary.run();
+        });
+        viewModel.repairCount().observe(this, c -> {
+            repairCount = c == null ? 0 : c;
+            updateSummary.run();
+        });
+        viewModel.inspectionCount().observe(this, c -> {
+            inspectionCount = c == null ? 0 : c;
             updateSummary.run();
         });
         viewModel.busy().observe(this, busy -> {
@@ -94,8 +104,9 @@ public class BackupActivity extends AppCompatActivity {
         viewModel.restoreDone().observe(this, event -> {
             DatabaseBackupRepository.Snapshot snap = event.getContentIfNotHandled();
             if (snap != null) {
-                Toast.makeText(this, getString(R.string.msg_backup_restored,
-                        snap.dorms.size(), snap.students.size(), snap.stayRecords.size()),
+                Toast.makeText(this, getString(R.string.msg_backup_restored_ext,
+                        snap.dorms.size(), snap.students.size(), snap.stayRecords.size(),
+                        snap.repairTickets.size(), snap.inspections.size()),
                         Toast.LENGTH_LONG).show();
             }
         });
@@ -124,8 +135,9 @@ public class BackupActivity extends AppCompatActivity {
                 os.write(result.json.getBytes(StandardCharsets.UTF_8));
                 os.flush();
                 runOnUiThread(() -> Toast.makeText(this,
-                        getString(R.string.msg_backup_exported,
-                                result.dormCount, result.studentCount, result.recordCount),
+                        getString(R.string.msg_backup_exported_ext,
+                                result.dormCount, result.studentCount, result.recordCount,
+                                result.repairCount, result.inspectionCount),
                         Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, R.string.err_backup_write_failed, Toast.LENGTH_SHORT).show());
@@ -160,11 +172,13 @@ public class BackupActivity extends AppCompatActivity {
     private void showRestoreConfirm(DatabaseBackupRepository.Snapshot snap) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.backup_restore_confirm_title)
-                .setMessage(getString(R.string.backup_restore_confirm_message,
+                .setMessage(getString(R.string.backup_restore_confirm_message_ext,
                         snap.exportedAt,
                         snap.dorms.size(),
                         snap.students.size(),
-                        snap.stayRecords.size()))
+                        snap.stayRecords.size(),
+                        snap.repairTickets.size(),
+                        snap.inspections.size()))
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.backup_restore_action, (d, w) -> viewModel.restore(snap))
                 .show();

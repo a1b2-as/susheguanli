@@ -15,7 +15,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ljx.susheguanli.auth.AuthRepository;
 import com.ljx.susheguanli.data.AppDatabase;
 import com.ljx.susheguanli.data.entity.Dorm;
+import com.ljx.susheguanli.data.entity.DormInspection;
 import com.ljx.susheguanli.data.entity.Gender;
+import com.ljx.susheguanli.data.entity.RepairTicket;
 import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.User;
@@ -79,13 +81,39 @@ public class BackupAndMigrationTest {
             studentRepo.save(archived);
             studentRepo.archive(archived.id, Student.STATUS_GRADUATED);
 
+            RepairTicket ticket = new RepairTicket();
+            ticket.dormId = d1.id;
+            ticket.building = d1.building;
+            ticket.dormName = d1.displayName();
+            ticket.category = RepairTicket.CAT_PLUMBING;
+            ticket.priority = RepairTicket.PRIORITY_URGENT;
+            ticket.description = "水龙头漏水";
+            ticket.status = RepairTicket.STATUS_PENDING;
+            ticket.createdAt = 1700000000000L;
+            db.repairTicketDao().insert(ticket);
+
+            DormInspection insp = new DormInspection();
+            insp.dormId = d1.id;
+            insp.building = d1.building;
+            insp.dormName = d1.displayName();
+            insp.type = DormInspection.TYPE_HYGIENE;
+            insp.score = 92;
+            insp.note = "卫生良好";
+            insp.inspector = "admin";
+            insp.checkedAt = 1700000001000L;
+            db.dormInspectionDao().insert(insp);
+
             DatabaseBackupRepository backupRepo = new DatabaseBackupRepository(db);
             DatabaseBackupRepository.ExportResult exported = backupRepo.exportBackup();
             assertEquals(2, exported.dormCount);
             assertEquals(2, exported.studentCount);
             assertEquals(2, exported.recordCount);
+            assertEquals(1, exported.repairCount);
+            assertEquals(1, exported.inspectionCount);
 
             // 清空业务表并模拟灾难恢复
+            db.dormInspectionDao().deleteAll();
+            db.repairTicketDao().deleteAll();
             db.stayRecordDao().deleteAll();
             db.studentDao().deleteAll();
             db.dormDao().deleteAll();
@@ -95,6 +123,10 @@ public class BackupAndMigrationTest {
             backupRepo.restoreBackup(snap);
 
             assertEquals(2, db.dormDao().getAll().size());
+            assertEquals(1, db.repairTicketDao().getAll().size());
+            assertEquals("水龙头漏水", db.repairTicketDao().getAll().get(0).description);
+            assertEquals(1, db.dormInspectionDao().getAll().size());
+            assertEquals(Integer.valueOf(92), db.dormInspectionDao().getAll().get(0).score);
             assertEquals(Dorm.STATUS_MAINTENANCE, db.dormDao().getById(d2.id).status);
             assertEquals("空调检修", db.dormDao().getById(d2.id).note);
 
@@ -149,9 +181,14 @@ public class BackupAndMigrationTest {
         raw.setVersion(1);
         raw.close();
 
-        // 通过 Room 以 v4 打开并执行 MIGRATION_1_2 + MIGRATION_2_3 + MIGRATION_3_4
+        // 通过 Room 以 v6 打开并执行 MIGRATION_1_2 → MIGRATION_2_3 → MIGRATION_3_4 → MIGRATION_4_5 → MIGRATION_5_6
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, dbName)
-                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+                .addMigrations(
+                        AppDatabase.MIGRATION_1_2,
+                        AppDatabase.MIGRATION_2_3,
+                        AppDatabase.MIGRATION_3_4,
+                        AppDatabase.MIGRATION_4_5,
+                        AppDatabase.MIGRATION_5_6)
                 .allowMainThreadQueries()
                 .build();
         try {
@@ -192,6 +229,27 @@ public class BackupAndMigrationTest {
                     auth.changePassword(root.id, "secret123", "newpass1"));
             assertEquals(AuthRepository.LoginStatus.OK,
                     auth.loginWithStatus("root", "newpass1").status);
+
+            // 验证 v4→v5 repair_tickets 表与 v5→v6 dorm_inspections 表可正常写入
+            RepairTicket t = new RepairTicket();
+            t.dormId = d.id;
+            t.building = d.building;
+            t.dormName = d.displayName();
+            t.category = RepairTicket.CAT_NETWORK;
+            t.description = "网口故障";
+            t.createdAt = System.currentTimeMillis();
+            assertTrue(migrated.repairTicketDao().insert(t) > 0);
+            assertEquals(1, migrated.repairTicketDao().getAll().size());
+
+            DormInspection insp = new DormInspection();
+            insp.dormId = d.id;
+            insp.building = d.building;
+            insp.dormName = d.displayName();
+            insp.type = DormInspection.TYPE_LATE;
+            insp.inspector = "root";
+            insp.checkedAt = System.currentTimeMillis();
+            assertTrue(migrated.dormInspectionDao().insert(insp) > 0);
+            assertEquals(1, migrated.dormInspectionDao().getAll().size());
         } finally {
             migrated.close();
             dbFile.delete();

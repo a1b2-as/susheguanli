@@ -5,10 +5,14 @@ import androidx.lifecycle.LiveData;
 
 import com.ljx.susheguanli.data.AppDatabase;
 import com.ljx.susheguanli.data.dao.DormDao;
+import com.ljx.susheguanli.data.dao.DormInspectionDao;
+import com.ljx.susheguanli.data.dao.RepairTicketDao;
 import com.ljx.susheguanli.data.dao.StayRecordDao;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.Dorm;
+import com.ljx.susheguanli.data.entity.DormInspection;
 import com.ljx.susheguanli.data.entity.Gender;
+import com.ljx.susheguanli.data.entity.RepairTicket;
 import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 
@@ -23,11 +27,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 整库 JSON 备份与事务恢复（覆盖宿舍、全部学生含已归档、住宿变动记录，保留管理员账号避免锁定）。
+ * 整库 JSON 备份与事务恢复（覆盖宿舍、全部学生含已归档、变动记录、报修工单、检查违纪记录，保留管理员账号）。
  */
 public class DatabaseBackupRepository {
     public static final int FORMAT_VERSION = 1;
-    public static final int DB_VERSION = 3;
+    public static final int DB_VERSION = 6;
     private static final DateTimeFormatter EXPORT_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public static final class Snapshot {
@@ -37,15 +41,20 @@ public class DatabaseBackupRepository {
         public final List<Dorm> dorms;
         public final List<Student> students;
         public final List<StayRecord> stayRecords;
+        public final List<RepairTicket> repairTickets;
+        public final List<DormInspection> inspections;
 
         public Snapshot(int formatVersion, int dbVersion, String exportedAt,
-                        List<Dorm> dorms, List<Student> students, List<StayRecord> stayRecords) {
+                        List<Dorm> dorms, List<Student> students, List<StayRecord> stayRecords,
+                        List<RepairTicket> repairTickets, List<DormInspection> inspections) {
             this.formatVersion = formatVersion;
             this.dbVersion = dbVersion;
             this.exportedAt = exportedAt;
             this.dorms = dorms;
             this.students = students;
             this.stayRecords = stayRecords;
+            this.repairTickets = repairTickets;
+            this.inspections = inspections;
         }
     }
 
@@ -54,12 +63,17 @@ public class DatabaseBackupRepository {
         public final int dormCount;
         public final int studentCount;
         public final int recordCount;
+        public final int repairCount;
+        public final int inspectionCount;
 
-        ExportResult(String json, int dormCount, int studentCount, int recordCount) {
+        ExportResult(String json, int dormCount, int studentCount, int recordCount,
+                     int repairCount, int inspectionCount) {
             this.json = json;
             this.dormCount = dormCount;
             this.studentCount = studentCount;
             this.recordCount = recordCount;
+            this.repairCount = repairCount;
+            this.inspectionCount = inspectionCount;
         }
     }
 
@@ -67,12 +81,16 @@ public class DatabaseBackupRepository {
     private final DormDao dormDao;
     private final StudentDao studentDao;
     private final StayRecordDao stayRecordDao;
+    private final RepairTicketDao repairTicketDao;
+    private final DormInspectionDao inspectionDao;
 
     public DatabaseBackupRepository(AppDatabase db) {
         this.db = db;
         this.dormDao = db.dormDao();
         this.studentDao = db.studentDao();
         this.stayRecordDao = db.stayRecordDao();
+        this.repairTicketDao = db.repairTicketDao();
+        this.inspectionDao = db.dormInspectionDao();
     }
 
     public static String defaultFileName() {
@@ -91,6 +109,14 @@ public class DatabaseBackupRepository {
         return stayRecordDao.observeCount();
     }
 
+    public LiveData<Integer> observeRepairCount() {
+        return repairTicketDao.observeCount();
+    }
+
+    public LiveData<Integer> observeInspectionCount() {
+        return inspectionDao.observeCount();
+    }
+
     /** 在同一事务内导出一致的数据库快照 */
     @WorkerThread
     public ExportResult exportBackup() throws JSONException {
@@ -100,19 +126,25 @@ public class DatabaseBackupRepository {
                 LocalDateTime.now().format(EXPORT_TIME),
                 dormDao.getAll(),
                 studentDao.getAllIncludingArchived(),
-                stayRecordDao.getAll()
+                stayRecordDao.getAll(),
+                repairTicketDao.getAll(),
+                inspectionDao.getAll()
         ));
         return new ExportResult(
                 serialize(snap),
                 snap.dorms.size(),
                 snap.students.size(),
-                snap.stayRecords.size());
+                snap.stayRecords.size(),
+                snap.repairTickets.size(),
+                snap.inspections.size());
     }
 
     /** 在同一事务内清空业务表并按外键顺序恢复，任何异常自动回滚 */
     @WorkerThread
     public void restoreBackup(Snapshot snapshot) {
         db.runInTransaction(() -> {
+            inspectionDao.deleteAll();
+            repairTicketDao.deleteAll();
             stayRecordDao.deleteAll();
             studentDao.deleteAll();
             dormDao.deleteAll();
@@ -124,6 +156,12 @@ public class DatabaseBackupRepository {
             }
             if (!snapshot.stayRecords.isEmpty()) {
                 stayRecordDao.insertAllRaw(snapshot.stayRecords);
+            }
+            if (!snapshot.repairTickets.isEmpty()) {
+                repairTicketDao.insertAllRaw(snapshot.repairTickets);
+            }
+            if (!snapshot.inspections.isEmpty()) {
+                inspectionDao.insertAllRaw(snapshot.inspections);
             }
         });
     }
@@ -187,6 +225,45 @@ public class DatabaseBackupRepository {
             records.put(o);
         }
         root.put("stayRecords", records);
+
+        JSONArray repairs = new JSONArray();
+        for (RepairTicket t : snap.repairTickets) {
+            JSONObject o = new JSONObject();
+            o.put("id", t.id);
+            o.put("dormId", t.dormId);
+            o.put("building", t.building);
+            o.put("dormName", t.dormName);
+            o.put("category", t.category);
+            o.put("priority", t.priority);
+            o.put("description", t.description);
+            o.put("reporter", t.reporter == null ? JSONObject.NULL : t.reporter);
+            o.put("phone", t.phone == null ? JSONObject.NULL : t.phone);
+            o.put("status", t.status);
+            o.put("handler", t.handler == null ? JSONObject.NULL : t.handler);
+            o.put("handleNote", t.handleNote == null ? JSONObject.NULL : t.handleNote);
+            o.put("createdAt", t.createdAt);
+            o.put("finishedAt", t.finishedAt == null ? JSONObject.NULL : t.finishedAt);
+            repairs.put(o);
+        }
+        root.put("repairTickets", repairs);
+
+        JSONArray inspections = new JSONArray();
+        for (DormInspection i : snap.inspections) {
+            JSONObject o = new JSONObject();
+            o.put("id", i.id);
+            o.put("dormId", i.dormId);
+            o.put("building", i.building);
+            o.put("dormName", i.dormName);
+            o.put("type", i.type);
+            o.put("score", i.score == null ? JSONObject.NULL : i.score);
+            o.put("studentNo", i.studentNo == null ? JSONObject.NULL : i.studentNo);
+            o.put("studentName", i.studentName == null ? JSONObject.NULL : i.studentName);
+            o.put("note", i.note == null ? JSONObject.NULL : i.note);
+            o.put("inspector", i.inspector);
+            o.put("checkedAt", i.checkedAt);
+            inspections.put(o);
+        }
+        root.put("inspections", inspections);
 
         return root.toString(2);
     }
@@ -261,7 +338,53 @@ public class DatabaseBackupRepository {
                 records.add(r);
             }
 
-            return new Snapshot(formatVersion, dbVersion, exportedAt, dorms, students, records);
+            // 兼容旧版备份文件（不含 repairTickets / inspections 时按空列表处理）
+            JSONArray repairArr = root.optJSONArray("repairTickets");
+            List<RepairTicket> repairs = new ArrayList<>();
+            if (repairArr != null) {
+                for (int i = 0; i < repairArr.length(); i++) {
+                    JSONObject o = repairArr.getJSONObject(i);
+                    RepairTicket t = new RepairTicket();
+                    t.id = o.getLong("id");
+                    t.dormId = o.getLong("dormId");
+                    t.building = o.getString("building");
+                    t.dormName = o.getString("dormName");
+                    t.category = o.getString("category");
+                    t.priority = o.optString("priority", RepairTicket.PRIORITY_NORMAL);
+                    t.description = o.getString("description");
+                    t.reporter = optStringOrNull(o, "reporter");
+                    t.phone = optStringOrNull(o, "phone");
+                    t.status = o.optString("status", RepairTicket.STATUS_PENDING);
+                    t.handler = optStringOrNull(o, "handler");
+                    t.handleNote = optStringOrNull(o, "handleNote");
+                    t.createdAt = o.getLong("createdAt");
+                    t.finishedAt = optLongOrNull(o, "finishedAt");
+                    repairs.add(t);
+                }
+            }
+
+            JSONArray inspectionArr = root.optJSONArray("inspections");
+            List<DormInspection> inspections = new ArrayList<>();
+            if (inspectionArr != null) {
+                for (int i = 0; i < inspectionArr.length(); i++) {
+                    JSONObject o = inspectionArr.getJSONObject(i);
+                    DormInspection item = new DormInspection();
+                    item.id = o.getLong("id");
+                    item.dormId = o.getLong("dormId");
+                    item.building = o.getString("building");
+                    item.dormName = o.getString("dormName");
+                    item.type = o.getString("type");
+                    item.score = optIntOrNull(o, "score");
+                    item.studentNo = optStringOrNull(o, "studentNo");
+                    item.studentName = optStringOrNull(o, "studentName");
+                    item.note = optStringOrNull(o, "note");
+                    item.inspector = o.optString("inspector", "");
+                    item.checkedAt = o.getLong("checkedAt");
+                    inspections.add(item);
+                }
+            }
+
+            return new Snapshot(formatVersion, dbVersion, exportedAt, dorms, students, records, repairs, inspections);
         } catch (JSONException e) {
             throw new IllegalArgumentException("备份文件格式损坏", e);
         }
