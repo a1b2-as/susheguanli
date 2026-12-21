@@ -35,6 +35,7 @@
     <string name="menu_dorms">宿舍管理</string>
     <string name="menu_students">学生管理</string>
     <string name="menu_repairs">报修工单</string>
+    <string name="menu_inspections">检查与违纪</string>
     <string name="menu_stats">统计</string>
     <string name="menu_records">变动记录</string>
     <string name="menu_accounts">账号管理</string>
@@ -394,4 +395,26 @@
     <string name="err_repair_missing">工单不存在</string>
     <string name="err_repair_transition">不支持该状态流转</string>
     <string name="stats_open_repairs">待处理报修工单：%1$d 单</string>
+
+    <!-- 卫生检查与晚归/违纪 -->
+    <string name="inspection_list_title">检查与违纪</string>
+    <string name="inspection_search_hint">搜索宿舍、姓名、学号、备注或检查人</string>
+    <string name="inspection_summary">共 %1$d 条记录</string>
+    <string name="inspection_summary_avg">共 %1$d 条记录 · 卫生均分 %2$d 分</string>
+    <string name="inspection_empty">还没有检查或违纪记录，点右下角的 + 登记</string>
+    <string name="inspection_empty_filtered">没有符合条件的记录</string>
+    <string name="inspection_add_title">登记检查 / 违纪</string>
+    <string name="inspection_type_hygiene">卫生检查</string>
+    <string name="inspection_type_late">晚归</string>
+    <string name="inspection_type_violation">违纪</string>
+    <string name="inspection_hint_score">卫生评分（0～100）</string>
+    <string name="inspection_hint_student_no">学号（选填）</string>
+    <string name="inspection_hint_student_name">姓名（选填）</string>
+    <string name="inspection_hint_note">情况说明 / 扣分备注（选填）</string>
+    <string name="inspection_score_fmt">%1$d 分 · %2$s</string>
+    <string name="inspection_by">检查人：%1$s</string>
+    <string name="inspection_delete_message">确定删除 %1$s 的这条「%2$s」记录吗？</string>
+    <string name="msg_inspection_added">已登记记录</string>
+    <string name="msg_inspection_deleted">记录已删除</string>
+    <string name="err_inspection_score">请输入 0～100 的整数评分</string>
 </resources>
