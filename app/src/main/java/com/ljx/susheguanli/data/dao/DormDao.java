@@ -39,15 +39,20 @@ public interface DormDao {
     /**
      * 宿舍列表及入住人数。
      *
-     * @param building 只看某栋楼，传 null 表示全部
-     * @param keyword  按楼栋或房间号模糊搜索，传 "" 表示不过滤
+     * @param building   只看某栋楼，传 null 表示全部
+     * @param gender     只看男寝/女寝，传 null 表示全部
+     * @param onlyVacant true 时只返回还有空床的宿舍
+     * @param keyword    按楼栋或房间号模糊搜索，传 "" 表示不过滤
      */
-    @Query("SELECT d.*, (SELECT COUNT(*) FROM students s WHERE s.dormId = d.id) AS occupied "
+    @Query("SELECT * FROM ("
+            + "SELECT d.*, (SELECT COUNT(*) FROM students s WHERE s.dormId = d.id) AS occupied "
             + "FROM dorms d "
             + "WHERE (:building IS NULL OR d.building = :building) "
-            + "AND (d.roomNo LIKE '%' || :keyword || '%' OR d.building LIKE '%' || :keyword || '%') "
-            + "ORDER BY d.building, d.roomNo")
-    LiveData<List<DormWithOccupancy>> observeAll(String building, String keyword);
+            + "AND (:gender IS NULL OR d.gender = :gender) "
+            + "AND (d.roomNo LIKE '%' || :keyword || '%' OR d.building LIKE '%' || :keyword || '%')"
+            + ") WHERE (:onlyVacant = 0 OR occupied < capacity) "
+            + "ORDER BY building, roomNo")
+    LiveData<List<DormWithOccupancy>> observeAll(String building, String gender, boolean onlyVacant, String keyword);
 
     @Query("SELECT d.*, (SELECT COUNT(*) FROM students s WHERE s.dormId = d.id) AS occupied "
             + "FROM dorms d WHERE d.id = :id")

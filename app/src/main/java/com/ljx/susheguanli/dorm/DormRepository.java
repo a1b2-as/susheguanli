@@ -46,8 +46,8 @@ public class DormRepository {
         studentDao = db.studentDao();
     }
 
-    public LiveData<List<DormWithOccupancy>> observeDorms(String building, String keyword) {
-        return dormDao.observeAll(building, keyword);
+    public LiveData<List<DormWithOccupancy>> observeDorms(String building, String gender, boolean onlyVacant, String keyword) {
+        return dormDao.observeAll(building, gender, onlyVacant, keyword);
     }
 
     public LiveData<List<String>> observeBuildings() {

@@ -69,8 +69,13 @@ public class StudentRepository {
         dormDao = db.dormDao();
     }
 
-    public LiveData<List<StudentWithDorm>> observeList(int status, String keyword) {
-        return studentDao.observeList(status, keyword);
+    public LiveData<List<StudentWithDorm>> observeList(int status, String gender, String keyword) {
+        return studentDao.observeList(status, gender, keyword);
+    }
+
+    @WorkerThread
+    public List<StudentWithDorm> checkedInForExport() {
+        return studentDao.checkedInForExport();
     }
 
     public LiveData<StudentWithDorm> observeStudent(long id) {

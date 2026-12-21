@@ -132,17 +132,28 @@ public class DatabaseTest {
         studentDao.insert(student("2023001", a, 1));
         studentDao.insert(student("2023002", a, 3));
 
-        List<DormWithOccupancy> all = value(dormDao.observeAll(null, ""));
+        List<DormWithOccupancy> all = value(dormDao.observeAll(null, null, false, ""));
         assertEquals(3, all.size());
         DormWithOccupancy first = all.get(0);
         assertEquals("101", first.dorm.roomNo);
         assertEquals(2, first.occupied);
         assertEquals(2, first.vacancies());
 
-        assertEquals(2, value(dormDao.observeAll("1号楼", "")).size());
-        assertEquals(2, value(dormDao.observeAll(null, "101")).size());
-        assertEquals(1, value(dormDao.observeAll("2号楼", "101")).size());
+        assertEquals(2, value(dormDao.observeAll("1号楼", null, false, "")).size());
+        assertEquals(2, value(dormDao.observeAll(null, null, false, "101")).size());
+        assertEquals(1, value(dormDao.observeAll("2号楼", null, false, "101")).size());
         assertEquals(Arrays.asList("1号楼", "2号楼"), value(dormDao.observeBuildings()));
+
+        // 验证男女寝和“仅看空床”筛选
+        Dorm female = dorm("2号楼", "201", 1);
+        female.gender = Gender.FEMALE;
+        long femaleId = dormDao.insert(female);
+        studentDao.insert(student("2023101", femaleId, 1));
+
+        assertEquals(3, value(dormDao.observeAll(null, Gender.MALE, false, "")).size());
+        assertEquals(1, value(dormDao.observeAll(null, Gender.FEMALE, false, "")).size());
+        assertEquals(0, value(dormDao.observeAll(null, Gender.FEMALE, true, "")).size());
+        assertEquals(3, value(dormDao.observeAll(null, null, true, "")).size());
     }
 
     @Test

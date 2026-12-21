@@ -253,4 +253,11 @@
     <string name="stats_row_detail">%1$d 间 · 床位 %2$d · 已住 %3$d · 空 %4$d</string>
     <string name="stats_none">—</string>
     <string name="stats_no_dorms">还没有这类宿舍</string>
+
+    <!-- 导出 CSV 与多维筛选 -->
+    <string name="filter_only_vacant">仅看空床</string>
+    <string name="action_export_csv">导出名单</string>
+    <string name="msg_export_empty">当前没有已入住学生可导出</string>
+    <string name="msg_export_ok">已导出 %1$d 条入住记录</string>
+    <string name="err_export_failed">导出失败，请重试</string>
 </resources>

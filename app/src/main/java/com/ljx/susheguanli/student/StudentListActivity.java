@@ -1,6 +1,7 @@
 package com.ljx.susheguanli.student;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -10,6 +11,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -21,10 +24,14 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.common.AppExecutors;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.Gender;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
+import com.ljx.susheguanli.stats.CheckInCsvExporter;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +46,16 @@ public class StudentListActivity extends AppCompatActivity {
     private View fabAdd;
     private TextView summary;
     private TextView empty;
+    private StudentListViewModel.ExportPayload pendingExport;
+
+    private final ActivityResultLauncher<String> exportCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
+                StudentListViewModel.ExportPayload payload = pendingExport;
+                pendingExport = null;
+                if (uri != null && payload != null) {
+                    writeCsv(uri, payload);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +80,9 @@ public class StudentListActivity extends AppCompatActivity {
             } else if (item.getItemId() == R.id.action_multi_select) {
                 enterSelectionMode();
                 return true;
+            } else if (item.getItemId() == R.id.action_export_csv) {
+                viewModel.requestExportCsv();
+                return true;
             }
             return false;
         });
@@ -73,6 +93,7 @@ public class StudentListActivity extends AppCompatActivity {
         empty = findViewById(R.id.empty);
         TextInputEditText search = findViewById(R.id.search);
         ChipGroup chips = findViewById(R.id.status_chips);
+        ChipGroup genderChips = findViewById(R.id.gender_chips);
         RecyclerView list = findViewById(R.id.list);
 
         adapter = new StudentAdapter(
@@ -118,6 +139,18 @@ public class StudentListActivity extends AppCompatActivity {
                 exitSelectionMode();
             }
         });
+        viewModel.exportPayload().observe(this, event -> {
+            StudentListViewModel.ExportPayload payload = event.getContentIfNotHandled();
+            if (payload == null) {
+                return;
+            }
+            if (payload.count == 0) {
+                Toast.makeText(this, R.string.msg_export_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            pendingExport = payload;
+            exportCsvLauncher.launch(CheckInCsvExporter.defaultFileName());
+        });
         viewModel.autoAssignPlan().observe(this, event -> {
             AutoAssignPlanner.Plan plan = event.getContentIfNotHandled();
             if (plan != null) {
@@ -141,6 +174,16 @@ public class StudentListActivity extends AppCompatActivity {
             if (!checkedIds.isEmpty()) {
                 Chip chip = group.findViewById(checkedIds.get(0));
                 viewModel.setStatus((Integer) chip.getTag());
+            }
+        });
+
+        addGenderChip(genderChips, R.string.filter_all, null);
+        addGenderChip(genderChips, R.string.gender_male, Gender.MALE);
+        addGenderChip(genderChips, R.string.gender_female, Gender.FEMALE);
+        genderChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (!checkedIds.isEmpty()) {
+                Chip chip = group.findViewById(checkedIds.get(0));
+                viewModel.setGender((String) chip.getTag());
             }
         });
 
@@ -223,6 +266,33 @@ public class StudentListActivity extends AppCompatActivity {
         chip.setTag(status);
         chip.setChecked(status == viewModel.status());
         group.addView(chip);
+    }
+
+    private void addGenderChip(ChipGroup group, int textRes, String gender) {
+        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_filter, group, false);
+        chip.setId(View.generateViewId());
+        chip.setText(textRes);
+        chip.setTag(gender);
+        String current = viewModel.gender();
+        chip.setChecked(gender == null ? current == null : gender.equals(current));
+        group.addView(chip);
+    }
+
+    private void writeCsv(Uri uri, StudentListViewModel.ExportPayload payload) {
+        AppExecutors.io().execute(() -> {
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) {
+                    runOnUiThread(() -> Toast.makeText(this, R.string.err_export_failed, Toast.LENGTH_SHORT).show());
+                    return;
+                }
+                os.write(payload.csv.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.msg_export_ok, payload.count), Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, R.string.err_export_failed, Toast.LENGTH_SHORT).show());
+            }
+        });
     }
 
     private void showAutoAssignPreview(AutoAssignPlanner.Plan plan) {

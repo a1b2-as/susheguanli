@@ -12,6 +12,7 @@ import com.ljx.susheguanli.common.AppExecutors;
 import com.ljx.susheguanli.common.Event;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
+import com.ljx.susheguanli.stats.CheckInCsvExporter;
 
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class StudentListViewModel extends AndroidViewModel {
     private final MutableLiveData<Event<AutoAssignPlanner.Plan>> autoAssignPlan = new MutableLiveData<>();
     private final MutableLiveData<Event<StudentRepository.AutoAssignResult>> autoAssignResult = new MutableLiveData<>();
     private final MutableLiveData<Event<BatchOutcome>> batchOutcome = new MutableLiveData<>();
+    private final MutableLiveData<Event<ExportPayload>> exportPayload = new MutableLiveData<>();
     private LiveData<List<StudentWithDorm>> currentQuery;
 
     public static final class BatchOutcome {
@@ -35,7 +37,20 @@ public class StudentListViewModel extends AndroidViewModel {
             this.count = count;
         }
     }
+
+    public static final class ExportPayload {
+        public final int count;
+        public final String csv;
+
+        ExportPayload(int count, String csv) {
+            this.count = count;
+            this.csv = csv;
+        }
+    }
+
     private int status = StudentDao.STATUS_ALL;
+    /** null 表示全部性别 */
+    private String gender;
     private String keyword = "";
 
     public StudentListViewModel(@NonNull Application application) {
@@ -58,6 +73,17 @@ public class StudentListViewModel extends AndroidViewModel {
 
     public LiveData<Event<BatchOutcome>> batchOutcome() {
         return batchOutcome;
+    }
+
+    public LiveData<Event<ExportPayload>> exportPayload() {
+        return exportPayload;
+    }
+
+    public void requestExportCsv() {
+        AppExecutors.io().execute(() -> {
+            List<StudentWithDorm> rows = repository.checkedInForExport();
+            exportPayload.postValue(new Event<>(new ExportPayload(rows.size(), CheckInCsvExporter.format(rows))));
+        });
     }
 
     public void checkOutBatch(List<Long> ids) {
@@ -86,13 +112,24 @@ public class StudentListViewModel extends AndroidViewModel {
         return status;
     }
 
+    public String gender() {
+        return gender;
+    }
+
     public boolean isFiltering() {
-        return status != StudentDao.STATUS_ALL || !keyword.isEmpty();
+        return status != StudentDao.STATUS_ALL || gender != null || !keyword.isEmpty();
     }
 
     public void setStatus(int status) {
         if (status != this.status) {
             this.status = status;
+            reload();
+        }
+    }
+
+    public void setGender(String gender) {
+        if (gender == null ? this.gender != null : !gender.equals(this.gender)) {
+            this.gender = gender;
             reload();
         }
     }
@@ -109,7 +146,7 @@ public class StudentListViewModel extends AndroidViewModel {
         if (currentQuery != null) {
             students.removeSource(currentQuery);
         }
-        currentQuery = repository.observeList(status, keyword);
+        currentQuery = repository.observeList(status, gender, keyword);
         students.addSource(currentQuery, students::setValue);
     }
 }

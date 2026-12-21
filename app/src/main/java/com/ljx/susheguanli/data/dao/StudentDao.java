@@ -57,15 +57,17 @@ public interface StudentDao {
      * 学生列表。
      *
      * @param status  STATUS_ALL / STATUS_CHECKED_IN / STATUS_UNASSIGNED
+     * @param gender  按性别筛选，传 null 表示全部
      * @param keyword 按姓名、学号、班级模糊搜索，传 "" 表示不过滤
      */
     @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
             + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id "
             + "WHERE (:status = 0 OR (:status = 1 AND s.dormId IS NOT NULL) OR (:status = 2 AND s.dormId IS NULL)) "
+            + "AND (:gender IS NULL OR s.gender = :gender) "
             + "AND (s.name LIKE '%' || :keyword || '%' OR s.studentNo LIKE '%' || :keyword || '%' "
             + "OR IFNULL(s.className, '') LIKE '%' || :keyword || '%') "
             + "ORDER BY s.studentNo")
-    LiveData<List<StudentWithDorm>> observeList(int status, String keyword);
+    LiveData<List<StudentWithDorm>> observeList(int status, String gender, String keyword);
 
     @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
             + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id WHERE s.id = :id")
@@ -86,6 +88,12 @@ public interface StudentDao {
     @Query("UPDATE students SET dormId = NULL, bedNo = NULL, checkInDate = NULL "
             + "WHERE id IN (:ids) AND dormId IS NOT NULL")
     int checkOutByIds(List<Long> ids);
+
+    /** 导出 CSV 用的全部已入住名单，按楼栋、房间、床位排序 */
+    @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
+            + "FROM students s JOIN dorms d ON s.dormId = d.id "
+            + "ORDER BY d.building, d.roomNo, s.bedNo")
+    List<StudentWithDorm> checkedInForExport();
 
     /** 批量删除学生，返回实际删除人数 */
     @Query("DELETE FROM students WHERE id IN (:ids)")

@@ -21,6 +21,9 @@ public class DormListViewModel extends AndroidViewModel {
 
     /** null 表示全部楼栋 */
     private String building;
+    /** null 表示全部性别 */
+    private String gender;
+    private boolean onlyVacant;
     private String keyword = "";
 
     public DormListViewModel(@NonNull Application application) {
@@ -41,9 +44,35 @@ public class DormListViewModel extends AndroidViewModel {
         return building;
     }
 
+    public String gender() {
+        return gender;
+    }
+
+    public boolean onlyVacant() {
+        return onlyVacant;
+    }
+
+    public boolean isFiltering() {
+        return building != null || gender != null || onlyVacant || !keyword.isEmpty();
+    }
+
     public void setBuilding(String building) {
         if (building == null ? this.building != null : !building.equals(this.building)) {
             this.building = building;
+            reload();
+        }
+    }
+
+    public void setGender(String gender) {
+        if (gender == null ? this.gender != null : !gender.equals(this.gender)) {
+            this.gender = gender;
+            reload();
+        }
+    }
+
+    public void setOnlyVacant(boolean onlyVacant) {
+        if (this.onlyVacant != onlyVacant) {
+            this.onlyVacant = onlyVacant;
             reload();
         }
     }
@@ -60,7 +89,7 @@ public class DormListViewModel extends AndroidViewModel {
         if (currentQuery != null) {
             dorms.removeSource(currentQuery);
         }
-        currentQuery = repository.observeDorms(building, keyword);
+        currentQuery = repository.observeDorms(building, gender, onlyVacant, keyword);
         dorms.addSource(currentQuery, dorms::setValue);
     }
 }

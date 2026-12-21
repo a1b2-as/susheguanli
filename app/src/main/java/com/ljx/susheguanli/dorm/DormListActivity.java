@@ -18,6 +18,7 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.data.entity.DormWithOccupancy;
+import com.ljx.susheguanli.data.entity.Gender;
 
 import java.util.List;
 
@@ -47,6 +48,8 @@ public class DormListActivity extends AppCompatActivity {
         });
 
         chipGroup = findViewById(R.id.building_chips);
+        ChipGroup genderChips = findViewById(R.id.gender_chips);
+        Chip vacantChip = findViewById(R.id.chip_vacant);
         summary = findViewById(R.id.summary);
         empty = findViewById(R.id.empty);
         search = findViewById(R.id.search);
@@ -86,6 +89,18 @@ public class DormListActivity extends AppCompatActivity {
             viewModel.setBuilding((String) chip.getTag());
         });
 
+        addGenderChip(genderChips, R.string.filter_all, null);
+        addGenderChip(genderChips, R.string.dorm_male, Gender.MALE);
+        addGenderChip(genderChips, R.string.dorm_female, Gender.FEMALE);
+        genderChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (!checkedIds.isEmpty()) {
+                Chip chip = group.findViewById(checkedIds.get(0));
+                viewModel.setGender((String) chip.getTag());
+            }
+        });
+        vacantChip.setChecked(viewModel.onlyVacant());
+        vacantChip.setOnCheckedChangeListener((btn, checked) -> viewModel.setOnlyVacant(checked));
+
         findViewById(R.id.fab_add).setOnClickListener(v ->
                 startActivity(new Intent(this, DormEditActivity.class)));
     }
@@ -114,6 +129,16 @@ public class DormListActivity extends AppCompatActivity {
         return chip;
     }
 
+    private void addGenderChip(ChipGroup group, int textRes, String gender) {
+        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_filter, group, false);
+        chip.setId(View.generateViewId());
+        chip.setText(textRes);
+        chip.setTag(gender);
+        String current = viewModel.gender();
+        chip.setChecked(gender == null ? current == null : gender.equals(current));
+        group.addView(chip);
+    }
+
     private void showSummary(List<DormWithOccupancy> dorms) {
         int vacant = 0;
         for (DormWithOccupancy d : dorms) {
@@ -121,7 +146,7 @@ public class DormListActivity extends AppCompatActivity {
         }
         summary.setText(getString(R.string.dorm_summary, dorms.size(), vacant));
 
-        boolean filtering = viewModel.building() != null || search.length() > 0;
+        boolean filtering = viewModel.isFiltering();
         empty.setVisibility(dorms.isEmpty() ? View.VISIBLE : View.GONE);
         empty.setText(filtering ? R.string.dorm_empty_filtered : R.string.dorm_empty);
     }

@@ -1,19 +1,26 @@
 package com.ljx.susheguanli.stats;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.common.AppExecutors;
 import com.ljx.susheguanli.data.entity.BedStats;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,6 +34,16 @@ public class StatsActivity extends AppCompatActivity {
 
     private LinearLayout genderRows;
     private LinearLayout buildingRows;
+    private StatsViewModel.ExportPayload pendingExport;
+
+    private final ActivityResultLauncher<String> exportCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
+                StatsViewModel.ExportPayload payload = pendingExport;
+                pendingExport = null;
+                if (uri != null && payload != null) {
+                    writeCsv(uri, payload);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,11 +51,48 @@ public class StatsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_stats);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_stats);
         genderRows = findViewById(R.id.gender_rows);
         buildingRows = findViewById(R.id.building_rows);
 
         StatsViewModel viewModel = new ViewModelProvider(this).get(StatsViewModel.class);
         viewModel.summary().observe(this, this::show);
+        viewModel.exportPayload().observe(this, event -> {
+            StatsViewModel.ExportPayload payload = event.getContentIfNotHandled();
+            if (payload == null) {
+                return;
+            }
+            if (payload.count == 0) {
+                Toast.makeText(this, R.string.msg_export_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            pendingExport = payload;
+            exportCsvLauncher.launch(CheckInCsvExporter.defaultFileName());
+        });
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_export_csv) {
+                viewModel.requestExportCsv();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void writeCsv(Uri uri, StatsViewModel.ExportPayload payload) {
+        AppExecutors.io().execute(() -> {
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) {
+                    runOnUiThread(() -> Toast.makeText(this, R.string.err_export_failed, Toast.LENGTH_SHORT).show());
+                    return;
+                }
+                os.write(payload.csv.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.msg_export_ok, payload.count), Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, R.string.err_export_failed, Toast.LENGTH_SHORT).show());
+            }
+        });
     }
 
     private void show(StatsSummary s) {

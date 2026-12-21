@@ -163,16 +163,20 @@ public class StudentRepositoryTest {
         newStudent("2023101", "王芳", Gender.FEMALE);
         repo.assign(a, maleDorm, 1);
 
-        List<StudentWithDorm> all = value(repo.observeList(StudentDao.STATUS_ALL, ""));
+        List<StudentWithDorm> all = value(repo.observeList(StudentDao.STATUS_ALL, null, ""));
         assertEquals(3, all.size());
         assertEquals("1号楼 101", all.get(0).dormName());
         assertNull(all.get(1).dormName());
 
-        assertEquals(1, value(repo.observeList(StudentDao.STATUS_CHECKED_IN, "")).size());
-        assertEquals(2, value(repo.observeList(StudentDao.STATUS_UNASSIGNED, "")).size());
-        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, "王")).size());
-        assertEquals(2, value(repo.observeList(StudentDao.STATUS_ALL, "20230")).size());
-        assertEquals(0, value(repo.observeList(StudentDao.STATUS_CHECKED_IN, "李")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_CHECKED_IN, null, "")).size());
+        assertEquals(2, value(repo.observeList(StudentDao.STATUS_UNASSIGNED, null, "")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, null, "王")).size());
+        assertEquals(2, value(repo.observeList(StudentDao.STATUS_ALL, null, "20230")).size());
+        assertEquals(0, value(repo.observeList(StudentDao.STATUS_CHECKED_IN, null, "李")).size());
+        assertEquals(2, value(repo.observeList(StudentDao.STATUS_ALL, Gender.MALE, "")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, Gender.FEMALE, "")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_UNASSIGNED, Gender.FEMALE, "")).size());
+        assertEquals(1, repo.checkedInForExport().size());
 
         assertEquals(1, repo.unassigned(Gender.MALE).size());
         assertEquals(1, repo.unassigned(Gender.FEMALE).size());
@@ -203,7 +207,7 @@ public class StudentRepositoryTest {
         assertEquals(2, result.added);
         assertEquals(1, result.skipped.size());
         assertEquals("20260101", result.skipped.get(0).detail);
-        assertEquals(3, value(repo.observeList(StudentDao.STATUS_ALL, "")).size());
+        assertEquals(3, value(repo.observeList(StudentDao.STATUS_ALL, null, "")).size());
     }
 
     @Test
@@ -290,7 +294,7 @@ public class StudentRepositoryTest {
         assertEquals(0, repo.checkOutBatch(Arrays.asList(a, b)));
 
         assertEquals(2, repo.deleteBatch(Arrays.asList(a, b)));
-        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, "")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, null, "")).size());
         assertEquals("丙", repo.getStudent(c).name);
     }
 }
