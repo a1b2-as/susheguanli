@@ -253,4 +253,44 @@ public class StudentRepositoryTest {
         assertEquals(Long.valueOf(maleDorm2), repo.getStudent(d.id).dormId);
         assertEquals("2026-12-21", repo.getStudent(b.id).checkInDate);
     }
+
+    @Test
+    public void swapBeds_swapsAtomicallyAndChecksConstraints() {
+        long maleDorm2 = db.dormDao().insert(dorm("1号楼", "102", Gender.MALE, 2));
+        long boy1 = newStudent("20260001", "张三", Gender.MALE);
+        long boy2 = newStudent("20260002", "李四", Gender.MALE);
+        long boyUnassigned = newStudent("20260003", "王五", Gender.MALE);
+        long girl = newStudent("20260004", "赵芳", Gender.FEMALE);
+
+        repo.assign(boy1, maleDorm, 1, "2026-09-01");
+        repo.assign(boy2, maleDorm2, 2, "2026-09-02");
+        repo.assign(girl, femaleDorm, 1, "2026-09-03");
+
+        assertEquals(StudentRepository.SwapResult.SAME_STUDENT, repo.swapBeds(boy1, boy1));
+        assertEquals(StudentRepository.SwapResult.NOT_CHECKED_IN, repo.swapBeds(boy1, boyUnassigned));
+        assertEquals(StudentRepository.SwapResult.GENDER_MISMATCH, repo.swapBeds(boy1, girl));
+        assertEquals(1, repo.swapCandidates(Gender.MALE, boy1).size());
+
+        assertEquals(StudentRepository.SwapResult.OK, repo.swapBeds(boy1, boy2));
+        assertEquals(Long.valueOf(maleDorm2), repo.getStudent(boy1).dormId);
+        assertEquals(Integer.valueOf(2), repo.getStudent(boy1).bedNo);
+        assertEquals(Long.valueOf(maleDorm), repo.getStudent(boy2).dormId);
+        assertEquals(Integer.valueOf(1), repo.getStudent(boy2).bedNo);
+    }
+
+    @Test
+    public void batchCheckOutAndDelete() {
+        long a = newStudent("20260001", "甲", Gender.MALE);
+        long b = newStudent("20260002", "乙", Gender.MALE);
+        long c = newStudent("20260003", "丙", Gender.MALE);
+        repo.assign(a, maleDorm, 1);
+
+        assertEquals(1, repo.checkOutBatch(Arrays.asList(a, b)));
+        assertNull(repo.getStudent(a).dormId);
+        assertEquals(0, repo.checkOutBatch(Arrays.asList(a, b)));
+
+        assertEquals(2, repo.deleteBatch(Arrays.asList(a, b)));
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, "")).size());
+        assertEquals("丙", repo.getStudent(c).name);
+    }
 }

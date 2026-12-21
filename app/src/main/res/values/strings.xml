@@ -203,6 +203,27 @@
     <string name="msg_auto_assign_done">已自动分配 %1$d 名学生</string>
     <string name="msg_auto_assign_partial">已自动分配 %1$d 名学生，仍有 %2$d 人因床位不足未分配</string>
 
+    <!-- 批量多选与互换床位 -->
+    <string name="action_multi_select">批量选择</string>
+    <string name="multi_select_title">已选 %1$d 人</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_batch_check_out">批量退宿</string>
+    <string name="action_batch_delete">批量删除</string>
+    <string name="batch_check_out_message">确定为选中的 %1$d 名学生办理退宿吗？已入住学生的床位将被释放。</string>
+    <string name="batch_delete_message">确定删除选中的 %1$d 名学生吗？删除后无法恢复。</string>
+    <string name="msg_batch_checked_out">已为 %1$d 名学生办理退宿</string>
+    <string name="msg_batch_checked_out_none">所选学生均未入住</string>
+    <string name="msg_batch_deleted">已删除 %1$d 名学生</string>
+    <string name="msg_select_students_first">请先选择至少一名学生</string>
+    <string name="action_swap_bed">互换床位</string>
+    <string name="swap_bed_title">选择互换对象</string>
+    <string name="swap_bed_item">%1$s · %2$s · %3$d 号床</string>
+    <string name="swap_bed_confirm_title">确认互换床位</string>
+    <string name="swap_bed_confirm_message">确定将 %1$s（%2$s · %3$d 号床）与 %4$s（%5$s · %6$d 号床）互换床位吗？</string>
+    <string name="swap_bed_no_candidates">没有其他同性别已入住学生可供互换</string>
+    <string name="msg_swap_bed_ok">已互换床位</string>
+    <string name="err_swap_bed_failed">互换失败，请刷新后重试</string>
+
     <!-- 分配床位 -->
     <string name="assign_title">分配宿舍</string>
     <string name="assign_hint">为 %1$s（%2$s）选择宿舍，下面只列出还有空床的%3$s</string>

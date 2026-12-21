@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -32,6 +33,10 @@ import java.util.List;
  */
 public class StudentListActivity extends AppCompatActivity {
     private StudentListViewModel viewModel;
+    private MaterialToolbar toolbar;
+    private StudentAdapter adapter;
+    private View batchBar;
+    private View fabAdd;
     private TextView summary;
     private TextView empty;
 
@@ -39,8 +44,14 @@ public class StudentListActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_list);
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> {
+            if (adapter != null && adapter.isSelectionMode()) {
+                exitSelectionMode();
+            } else {
+                finish();
+            }
+        });
         toolbar.inflateMenu(R.menu.menu_student_list);
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_import) {
@@ -49,26 +60,63 @@ public class StudentListActivity extends AppCompatActivity {
             } else if (item.getItemId() == R.id.action_auto_assign) {
                 viewModel.requestAutoAssignPreview();
                 return true;
+            } else if (item.getItemId() == R.id.action_multi_select) {
+                enterSelectionMode();
+                return true;
             }
             return false;
         });
 
+        batchBar = findViewById(R.id.batch_bar);
+        fabAdd = findViewById(R.id.fab_add);
         summary = findViewById(R.id.summary);
         empty = findViewById(R.id.empty);
         TextInputEditText search = findViewById(R.id.search);
         ChipGroup chips = findViewById(R.id.status_chips);
         RecyclerView list = findViewById(R.id.list);
 
-        StudentAdapter adapter = new StudentAdapter(item -> startActivity(
-                new Intent(this, StudentDetailActivity.class)
-                        .putExtra(StudentDetailActivity.EXTRA_STUDENT_ID, item.student.id)));
+        adapter = new StudentAdapter(
+                item -> startActivity(new Intent(this, StudentDetailActivity.class)
+                        .putExtra(StudentDetailActivity.EXTRA_STUDENT_ID, item.student.id)),
+                item -> {
+                    if (!adapter.isSelectionMode()) {
+                        enterSelectionMode();
+                    }
+                    adapter.toggleSelection(item.student.id);
+                },
+                this::updateSelectionUi);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (adapter.isSelectionMode()) {
+                    exitSelectionMode();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
 
         viewModel = new ViewModelProvider(this).get(StudentListViewModel.class);
         viewModel.students().observe(this, students -> {
             adapter.submitList(students);
+            adapter.retainVisible(students);
             showSummary(students);
+        });
+        viewModel.batchOutcome().observe(this, event -> {
+            StudentListViewModel.BatchOutcome outcome = event.getContentIfNotHandled();
+            if (outcome != null) {
+                String msg = outcome.isDelete
+                        ? getString(R.string.msg_batch_deleted, outcome.count)
+                        : outcome.count == 0
+                        ? getString(R.string.msg_batch_checked_out_none)
+                        : getString(R.string.msg_batch_checked_out, outcome.count);
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                exitSelectionMode();
+            }
         });
         viewModel.autoAssignPlan().observe(this, event -> {
             AutoAssignPlanner.Plan plan = event.getContentIfNotHandled();
@@ -111,8 +159,61 @@ public class StudentListActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.fab_add).setOnClickListener(v ->
+        fabAdd.setOnClickListener(v ->
                 startActivity(new Intent(this, StudentEditActivity.class)));
+        findViewById(R.id.btn_batch_select_all).setOnClickListener(v -> adapter.selectAllCurrent());
+        findViewById(R.id.btn_batch_check_out).setOnClickListener(v -> confirmBatchCheckOut());
+        findViewById(R.id.btn_batch_delete).setOnClickListener(v -> confirmBatchDelete());
+    }
+
+    private void enterSelectionMode() {
+        adapter.setSelectionMode(true);
+        batchBar.setVisibility(View.VISIBLE);
+        fabAdd.setVisibility(View.GONE);
+        toolbar.getMenu().setGroupVisible(0, false);
+        updateSelectionUi(adapter.selectedIds().size());
+    }
+
+    private void exitSelectionMode() {
+        adapter.setSelectionMode(false);
+        batchBar.setVisibility(View.GONE);
+        fabAdd.setVisibility(View.VISIBLE);
+        toolbar.getMenu().setGroupVisible(0, true);
+        toolbar.setTitle(R.string.student_list_title);
+    }
+
+    private void updateSelectionUi(int count) {
+        if (adapter.isSelectionMode()) {
+            toolbar.setTitle(getString(R.string.multi_select_title, count));
+        }
+    }
+
+    private void confirmBatchCheckOut() {
+        List<Long> ids = adapter.selectedIds();
+        if (ids.isEmpty()) {
+            Toast.makeText(this, R.string.msg_select_students_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_batch_check_out)
+                .setMessage(getString(R.string.batch_check_out_message, ids.size()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.action_batch_check_out, (d, w) -> viewModel.checkOutBatch(ids))
+                .show();
+    }
+
+    private void confirmBatchDelete() {
+        List<Long> ids = adapter.selectedIds();
+        if (ids.isEmpty()) {
+            Toast.makeText(this, R.string.msg_select_students_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_batch_delete)
+                .setMessage(getString(R.string.batch_delete_message, ids.size()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.action_batch_delete, (d, w) -> viewModel.deleteBatch(ids))
+                .show();
     }
 
     private void addChip(ChipGroup group, int textRes, int status) {

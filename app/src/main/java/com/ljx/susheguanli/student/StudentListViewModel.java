@@ -23,7 +23,18 @@ public class StudentListViewModel extends AndroidViewModel {
     private final MediatorLiveData<List<StudentWithDorm>> students = new MediatorLiveData<>();
     private final MutableLiveData<Event<AutoAssignPlanner.Plan>> autoAssignPlan = new MutableLiveData<>();
     private final MutableLiveData<Event<StudentRepository.AutoAssignResult>> autoAssignResult = new MutableLiveData<>();
+    private final MutableLiveData<Event<BatchOutcome>> batchOutcome = new MutableLiveData<>();
     private LiveData<List<StudentWithDorm>> currentQuery;
+
+    public static final class BatchOutcome {
+        public final boolean isDelete;
+        public final int count;
+
+        BatchOutcome(boolean isDelete, int count) {
+            this.isDelete = isDelete;
+            this.count = count;
+        }
+    }
     private int status = StudentDao.STATUS_ALL;
     private String keyword = "";
 
@@ -43,6 +54,24 @@ public class StudentListViewModel extends AndroidViewModel {
 
     public LiveData<Event<StudentRepository.AutoAssignResult>> autoAssignResult() {
         return autoAssignResult;
+    }
+
+    public LiveData<Event<BatchOutcome>> batchOutcome() {
+        return batchOutcome;
+    }
+
+    public void checkOutBatch(List<Long> ids) {
+        AppExecutors.io().execute(() -> {
+            int count = repository.checkOutBatch(ids);
+            batchOutcome.postValue(new Event<>(new BatchOutcome(false, count)));
+        });
+    }
+
+    public void deleteBatch(List<Long> ids) {
+        AppExecutors.io().execute(() -> {
+            int count = repository.deleteBatch(ids);
+            batchOutcome.postValue(new Event<>(new BatchOutcome(true, count)));
+        });
     }
 
     public void requestAutoAssignPreview() {

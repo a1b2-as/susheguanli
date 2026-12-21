@@ -26,6 +26,8 @@ import java.util.List;
 public class StudentRepository {
     public enum SaveResult { OK, DUPLICATE_NO, GENDER_LOCKED, NOT_FOUND }
 
+    public enum SwapResult { OK, NOT_FOUND, NOT_CHECKED_IN, GENDER_MISMATCH, SAME_STUDENT }
+
     public static final class ImportResult {
         public final int added;
         public final List<StudentImportParser.Issue> skipped;
@@ -220,6 +222,71 @@ public class StudentRepository {
                 count++;
             }
             return new AutoAssignResult(count, plan.maleShortage, plan.femaleShortage);
+        });
+    }
+
+    /** 批量退宿，单个事务内执行 */
+    @WorkerThread
+    public int checkOutBatch(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return db.runInTransaction(() -> studentDao.checkOutByIds(ids));
+    }
+
+    /** 批量删除，单个事务内执行 */
+    @WorkerThread
+    public int deleteBatch(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return db.runInTransaction(() -> studentDao.deleteByIds(ids));
+    }
+
+    @WorkerThread
+    public List<StudentWithDorm> swapCandidates(String gender, long excludeId) {
+        return studentDao.checkedInOthers(gender, excludeId);
+    }
+
+    /**
+     * 事务内原子互换两名同性别已入住学生的宿舍和床位。
+     * 先暂空 A 的床位再写入 B，避免触发 (dormId, bedNo) 唯一索引冲突。
+     */
+    @WorkerThread
+    public SwapResult swapBeds(long studentAId, long studentBId) {
+        if (studentAId == studentBId) {
+            return SwapResult.SAME_STUDENT;
+        }
+        return db.runInTransaction(() -> {
+            Student a = studentDao.getById(studentAId);
+            Student b = studentDao.getById(studentBId);
+            if (a == null || b == null) {
+                return SwapResult.NOT_FOUND;
+            }
+            if (!a.isCheckedIn() || !b.isCheckedIn()) {
+                return SwapResult.NOT_CHECKED_IN;
+            }
+            if (!a.gender.equals(b.gender)) {
+                return SwapResult.GENDER_MISMATCH;
+            }
+            Long aDorm = a.dormId;
+            Integer aBed = a.bedNo;
+            Long bDorm = b.dormId;
+            Integer bBed = b.bedNo;
+
+            a.dormId = null;
+            a.bedNo = null;
+            studentDao.update(a);
+
+            b.dormId = aDorm;
+            b.bedNo = aBed;
+            studentDao.update(b);
+
+            a.dormId = bDorm;
+            a.bedNo = bBed;
+            studentDao.update(a);
+
+            return SwapResult.OK;
         });
     }
 

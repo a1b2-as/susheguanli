@@ -74,4 +74,20 @@ public interface StudentDao {
     /** 还没分配宿舍的某性别学生，给空床安排人时用 */
     @Query("SELECT * FROM students WHERE dormId IS NULL AND gender = :gender ORDER BY studentNo")
     List<Student> unassigned(String gender);
+
+    /** 已入住的同性别其他学生，用于互换床位 */
+    @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
+            + "FROM students s JOIN dorms d ON s.dormId = d.id "
+            + "WHERE s.gender = :gender AND s.id != :excludeId "
+            + "ORDER BY d.building, d.roomNo, s.bedNo")
+    List<StudentWithDorm> checkedInOthers(String gender, long excludeId);
+
+    /** 批量退宿，返回实际退宿人数 */
+    @Query("UPDATE students SET dormId = NULL, bedNo = NULL, checkInDate = NULL "
+            + "WHERE id IN (:ids) AND dormId IS NOT NULL")
+    int checkOutByIds(List<Long> ids);
+
+    /** 批量删除学生，返回实际删除人数 */
+    @Query("DELETE FROM students WHERE id IN (:ids)")
+    int deleteByIds(List<Long> ids);
 }

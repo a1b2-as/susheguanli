@@ -19,6 +19,8 @@ import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 import com.ljx.susheguanli.dorm.DormDetailActivity;
 
+import java.util.List;
+
 /**
  * 学生详情：基本信息、所在宿舍；分配宿舍 / 调宿、退宿；右上角编辑、删除。
  */
@@ -54,6 +56,11 @@ public class StudentDetailActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_assign).setOnClickListener(v -> startActivity(
                 new Intent(this, AssignBedActivity.class).putExtra(AssignBedActivity.EXTRA_STUDENT_ID, studentId)));
+        findViewById(R.id.btn_swap).setOnClickListener(v -> {
+            if (current != null && current.student.isCheckedIn()) {
+                viewModel.loadSwapCandidates(current.student.gender);
+            }
+        });
         findViewById(R.id.btn_check_out).setOnClickListener(v -> confirmCheckOut());
         findViewById(R.id.dorm_card).setOnClickListener(v -> {
             if (current != null && current.student.isCheckedIn()) {
@@ -86,6 +93,12 @@ public class StudentDetailActivity extends AppCompatActivity {
                 finish();
             }
         });
+        viewModel.swapCandidates().observe(this, event -> {
+            List<StudentWithDorm> candidates = event.getContentIfNotHandled();
+            if (candidates != null) {
+                showSwapPicker(candidates);
+            }
+        });
     }
 
     private void show(StudentWithDorm item) {
@@ -109,7 +122,42 @@ public class StudentDetailActivity extends AppCompatActivity {
             checkIn.setVisibility(View.GONE);
             assign.setText(R.string.action_assign);
         }
+        findViewById(R.id.btn_swap).setVisibility(s.isCheckedIn() ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_check_out).setVisibility(s.isCheckedIn() ? View.VISIBLE : View.GONE);
+    }
+
+    private void showSwapPicker(List<StudentWithDorm> candidates) {
+        if (current == null || !current.student.isCheckedIn()) {
+            return;
+        }
+        if (candidates.isEmpty()) {
+            Toast.makeText(this, R.string.swap_bed_no_candidates, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[candidates.size()];
+        for (int i = 0; i < candidates.size(); i++) {
+            StudentWithDorm c = candidates.get(i);
+            labels[i] = getString(R.string.swap_bed_item, c.student.name, c.dormName(), c.student.bedNo);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.swap_bed_title)
+                .setItems(labels, (d, which) -> confirmSwap(candidates.get(which)))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmSwap(StudentWithDorm other) {
+        if (current == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.swap_bed_confirm_title)
+                .setMessage(getString(R.string.swap_bed_confirm_message,
+                        current.student.name, current.dormName(), current.student.bedNo,
+                        other.student.name, other.dormName(), other.student.bedNo))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.action_swap_bed, (d, w) -> viewModel.swapWith(other.student.id))
+                .show();
     }
 
     private void showOptional(int rowId, int valueId, String value) {
