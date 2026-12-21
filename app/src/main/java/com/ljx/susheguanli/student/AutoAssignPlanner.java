@@ -296,6 +296,6 @@ public final class AutoAssignPlanner {
     }
 
     private static String normalizeClass(String className) {
-        return className == null ? "" : className.trim();
+        return className == null ? "" : className.replaceAll("\\s+", "");
     }
 }

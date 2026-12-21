@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -73,15 +74,29 @@ public class StatsActivity extends AppCompatActivity {
                 return;
             }
             pendingExport = payload;
-            exportCsvLauncher.launch(CheckInCsvExporter.defaultFileName());
+            exportCsvLauncher.launch(payload.fileName);
         });
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_export_csv) {
-                viewModel.requestExportCsv();
+                showExportMenu(viewModel);
                 return true;
             }
             return false;
         });
+    }
+
+    private void showExportMenu(StatsViewModel viewModel) {
+        String[] options = {
+                getString(R.string.export_opt_checked_in),
+                getString(R.string.export_opt_all_students),
+                getString(R.string.export_opt_records),
+                getString(R.string.export_opt_repairs)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.export_choose_title)
+                .setItems(options, (d, which) -> viewModel.requestExportCsv(which))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void writeCsv(Uri uri, StatsViewModel.ExportPayload payload) {

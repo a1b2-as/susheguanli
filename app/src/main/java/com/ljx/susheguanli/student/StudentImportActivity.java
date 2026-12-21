@@ -4,6 +4,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -56,6 +57,7 @@ public class StudentImportActivity extends AppCompatActivity {
         input = findViewById(R.id.import_input);
         preview = findViewById(R.id.preview);
         btnImport = findViewById(R.id.btn_import);
+        CheckBox cbOverwrite = findViewById(R.id.cb_overwrite);
         btnPickCsv = findViewById(R.id.btn_pick_csv);
         btnSample = findViewById(R.id.btn_sample);
 
@@ -105,7 +107,7 @@ public class StudentImportActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.err_import_empty, Toast.LENGTH_SHORT).show();
                 return;
             }
-            viewModel.importText(text);
+            viewModel.importText(text, cbOverwrite.isChecked());
         });
     }
 
@@ -152,13 +154,13 @@ public class StudentImportActivity extends AppCompatActivity {
 
     private void showReport(StudentImportViewModel.Report report) {
         StringBuilder sb = new StringBuilder();
-        sb.append(getString(R.string.msg_import_summary,
-                report.added, report.skipped.size(), report.errors.size()));
+        sb.append(getString(R.string.msg_import_summary_ext,
+                report.added, report.updated, report.skipped.size(), report.errors.size()));
 
         appendIssues(sb, getString(R.string.import_skipped_title), report.skipped);
         appendIssues(sb, getString(R.string.import_errors_title), report.errors);
 
-        boolean shouldFinish = report.added > 0;
+        boolean shouldFinish = report.added > 0 || report.updated > 0;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.student_import_result_title)
                 .setMessage(sb.toString())

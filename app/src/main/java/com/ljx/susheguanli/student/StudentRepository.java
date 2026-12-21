@@ -33,10 +33,12 @@ public class StudentRepository {
 
     public static final class ImportResult {
         public final int added;
+        public final int updated;
         public final List<StudentImportParser.Issue> skipped;
 
-        ImportResult(int added, List<StudentImportParser.Issue> skipped) {
+        ImportResult(int added, int updated, List<StudentImportParser.Issue> skipped) {
             this.added = added;
+            this.updated = updated;
             this.skipped = skipped;
         }
     }
@@ -221,22 +223,46 @@ public class StudentRepository {
         });
     }
 
-    /** 批量导入学生，单个事务内写入；学号已存在的行自动跳过并记录明细 */
+    /** 批量导入学生，单个事务内写入；可选跳过或覆盖更新已存在学号 */
     @WorkerThread
     public ImportResult importBatch(List<StudentImportParser.Row> rows) {
+        return importBatch(rows, false);
+    }
+
+    @WorkerThread
+    public ImportResult importBatch(List<StudentImportParser.Row> rows, boolean overwrite) {
         return db.runInTransaction(() -> {
             int added = 0;
+            int updated = 0;
             List<StudentImportParser.Issue> skipped = new ArrayList<>();
             for (StudentImportParser.Row row : rows) {
                 long id = studentDao.insertIgnore(row.student);
                 if (id > 0) {
                     added++;
-                } else {
+                } else if (!overwrite) {
                     skipped.add(new StudentImportParser.Issue(
                             row.lineNumber, row.student.studentNo, R.string.msg_import_dup_exists));
+                } else {
+                    Student existing = studentDao.findByStudentNo(row.student.studentNo);
+                    if (existing == null) {
+                        skipped.add(new StudentImportParser.Issue(
+                                row.lineNumber, row.student.studentNo, R.string.msg_import_dup_exists));
+                        continue;
+                    }
+                    if (existing.isCheckedIn() && !existing.gender.equals(row.student.gender)) {
+                        skipped.add(new StudentImportParser.Issue(
+                                row.lineNumber, row.student.studentNo, R.string.err_student_gender_locked));
+                        continue;
+                    }
+                    existing.name = row.student.name;
+                    existing.gender = row.student.gender;
+                    existing.className = row.student.className;
+                    existing.phone = row.student.phone;
+                    studentDao.update(existing);
+                    updated++;
                 }
             }
-            return new ImportResult(added, skipped);
+            return new ImportResult(added, updated, skipped);
         });
     }
 

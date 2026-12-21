@@ -110,6 +110,13 @@
                 android:textSize="13sp"
                 tools:text="已识别 6 条有效记录，重复 0 条，格式错误 0 行" />
 
+            <CheckBox
+                android:id="@+id/cb_overwrite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/student_import_overwrite" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_import"
                 android:layout_width="match_parent"

@@ -99,7 +99,7 @@ public final class StudentImportParser {
             String studentNo = col(cols, 0);
             String name = col(cols, 1);
             String genderText = col(cols, 2);
-            String className = col(cols, 3);
+            String className = normalizeClass(col(cols, 3));
             String phone = col(cols, 4);
 
             String gender = parseGender(genderText);
@@ -158,6 +158,14 @@ public final class StudentImportParser {
 
     private static String col(List<String> cols, int index) {
         return index < cols.size() ? cols.get(index).trim() : "";
+    }
+
+    /** 统一去除班级名称中的多余空格，避免“计科 2601”和“计科2601”被识别为不同班级 */
+    public static String normalizeClass(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        return raw.replaceAll("\\s+", "");
     }
 
     /** 拆分单行 CSV，兼容英文逗号、中文逗号以及双引号包裹的字段 */

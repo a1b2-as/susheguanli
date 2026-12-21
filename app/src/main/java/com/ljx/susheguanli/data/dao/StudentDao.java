@@ -52,6 +52,14 @@ public interface StudentDao {
     @Query("SELECT * FROM students WHERE id = :id")
     Student getById(long id);
 
+    @Query("SELECT * FROM students WHERE studentNo = :studentNo LIMIT 1")
+    Student findByStudentNo(String studentNo);
+
+    @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
+            + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id "
+            + "ORDER BY s.status, s.studentNo")
+    List<StudentWithDorm> allForExport();
+
     @Query("SELECT * FROM students WHERE id IN (:ids)")
     List<Student> getByIds(List<Long> ids);
 

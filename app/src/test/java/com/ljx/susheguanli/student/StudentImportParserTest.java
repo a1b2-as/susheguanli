@@ -97,4 +97,11 @@ public class StudentImportParserTest {
         assertTrue(r.skipped.isEmpty());
         assertTrue(r.errors.isEmpty());
     }
+
+    @Test
+    public void normalizesWhitespaceInsideClassName() {
+        StudentImportParser.ParseResult r = StudentImportParser.parse("20260001,张三,男,计科 2601 班,13800138001");
+        assertEquals(1, r.validRows.size());
+        assertEquals("计科2601班", r.validRows.get(0).student.className);
+    }
 }

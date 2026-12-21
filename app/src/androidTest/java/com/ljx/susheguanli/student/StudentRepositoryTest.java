@@ -338,4 +338,25 @@ public class StudentRepositoryTest {
         assertEquals(BedAssignment.Result.DORM_UNAVAILABLE, repo.assign(a, maleDorm, 1));
         assertTrue(value(repo.observeAvailableDorms(Gender.MALE)).isEmpty());
     }
+
+    @Test
+    public void importBatch_overwriteUpdatesExistingWithoutLosingBed() {
+        long a = newStudent("20260101", "旧姓名", Gender.MALE);
+        repo.assign(a, maleDorm, 1, "2026-09-01");
+
+        StudentImportParser.ParseResult parsed = StudentImportParser.parse(
+                "20260101,新姓名,男,计科 2601,13800138099\n"
+                + "20260102,新生乙,女,软件2602,13900139000");
+        StudentRepository.ImportResult r = repo.importBatch(parsed.validRows, true);
+        assertEquals(1, r.added);
+        assertEquals(1, r.updated);
+        assertTrue(r.skipped.isEmpty());
+
+        Student updated = repo.getStudent(a);
+        assertEquals("新姓名", updated.name);
+        assertEquals("计科2601", updated.className);
+        assertEquals("13800138099", updated.phone);
+        assertEquals(Long.valueOf(maleDorm), updated.dormId);
+        assertEquals(Integer.valueOf(1), updated.bedNo);
+    }
 }
