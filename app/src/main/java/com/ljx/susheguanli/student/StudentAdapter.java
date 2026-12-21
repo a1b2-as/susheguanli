@@ -134,7 +134,11 @@ public class StudentAdapter extends ListAdapter<StudentWithDorm, StudentAdapter.
                 ? s.studentNo
                 : context.getString(R.string.student_item_detail, s.studentNo, s.className));
 
-        if (s.isCheckedIn()) {
+        if (s.isArchived()) {
+            holder.dorm.setText(Student.statusLabel(s.status));
+            holder.dorm.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            holder.bed.setVisibility(View.GONE);
+        } else if (s.isCheckedIn()) {
             holder.dorm.setText(item.dormName());
             holder.dorm.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
             holder.bed.setText(context.getString(R.string.bed_number, s.bedNo));
@@ -199,6 +203,7 @@ public class StudentAdapter extends ListAdapter<StudentWithDorm, StudentAdapter.
                     && x.name.equals(y.name)
                     && x.gender.equals(y.gender)
                     && Objects.equals(x.className, y.className)
+                    && Objects.equals(x.status, y.status)
                     && Objects.equals(x.dormId, y.dormId)
                     && Objects.equals(x.bedNo, y.bedNo)
                     && Objects.equals(a.dormName(), b.dormName());

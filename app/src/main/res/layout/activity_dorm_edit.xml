@@ -138,6 +138,40 @@
                 android:textSize="12sp"
                 android:visibility="gone" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/label_dorm_status"
+                android:textColor="@color/text_secondary" />
+
+            <RadioGroup
+                android:id="@+id/dorm_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/status_active"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/dorm_status_active" />
+
+                <RadioButton
+                    android:id="@+id/status_maintenance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/dorm_status_maintenance" />
+
+                <RadioButton
+                    android:id="@+id/status_disabled"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dorm_status_disabled" />
+            </RadioGroup>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/note_layout"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"

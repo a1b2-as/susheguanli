@@ -27,10 +27,10 @@ public interface StatsDao {
             + "FROM dorms d GROUP BY d.gender ORDER BY d.gender")
     LiveData<List<BedStats>> byDormGender();
 
-    /** 还没分配宿舍的学生，按性别分 */
-    @Query("SELECT gender, COUNT(*) AS count FROM students WHERE dormId IS NULL GROUP BY gender")
+    /** 还没分配宿舍的在校学生，按性别分 */
+    @Query("SELECT gender, COUNT(*) AS count FROM students WHERE status = 'ACTIVE' AND dormId IS NULL GROUP BY gender")
     LiveData<List<GenderCount>> unassignedByGender();
 
-    @Query("SELECT COUNT(*) FROM students")
+    @Query("SELECT COUNT(*) FROM students WHERE status = 'ACTIVE'")
     LiveData<Integer> studentCount();
 }

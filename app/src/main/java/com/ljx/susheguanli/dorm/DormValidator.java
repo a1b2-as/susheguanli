@@ -1,6 +1,7 @@
 package com.ljx.susheguanli.dorm;
 
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.data.entity.Dorm;
 
 /**
  * 宿舍表单的校验规则。纯 Java，不依赖 Android，方便写单元测试。
@@ -31,6 +32,7 @@ public final class DormValidator {
         public String floor = "";
         public String capacity = "";
         public String gender;
+        public String status = Dorm.STATUS_ACTIVE;
         public String note = "";
     }
 

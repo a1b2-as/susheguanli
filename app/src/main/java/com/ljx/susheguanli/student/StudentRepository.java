@@ -150,7 +150,10 @@ public class StudentRepository {
             existing.studentNo = input.studentNo;
             existing.name = input.name;
             existing.gender = input.gender;
+            existing.college = input.college;
+            existing.grade = input.grade;
             existing.className = input.className;
+            existing.counselor = input.counselor;
             existing.phone = input.phone;
             studentDao.update(existing);
             return SaveResult.OK;
@@ -362,6 +365,75 @@ public class StudentRepository {
                     bDormName, bBed, aDormName, aBed, operator, "与 " + a.name + " 互换"));
 
             return SwapResult.OK;
+        });
+    }
+
+    /** 归档学生（如毕业/休学/退学）：自动退宿并保留历史记录 */
+    @WorkerThread
+    public boolean archive(long studentId, String newStatus) {
+        return db.runInTransaction(() -> {
+            Student s = studentDao.getById(studentId);
+            if (s == null || s.isArchived()) {
+                return false;
+            }
+            String fromDorm = dormNameOf(s.dormId);
+            Integer fromBed = s.bedNo;
+            s.status = newStatus;
+            s.dormId = null;
+            s.bedNo = null;
+            s.checkInDate = null;
+            studentDao.update(s);
+            stayRecordDao.insert(StayRecord.of(
+                    s, StayRecord.ACTION_ARCHIVE,
+                    fromDorm, fromBed, null, null, operator, Student.statusLabel(newStatus)));
+            return true;
+        });
+    }
+
+    /** 批量归档学生，单个事务内自动退宿并记录归档流水 */
+    @WorkerThread
+    public int archiveBatch(List<Long> ids, String newStatus) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return db.runInTransaction(() -> {
+            List<Student> targets = studentDao.getByIds(ids);
+            int count = 0;
+            String label = Student.statusLabel(newStatus);
+            for (Student s : targets) {
+                if (s.isArchived()) {
+                    continue;
+                }
+                String fromDorm = dormNameOf(s.dormId);
+                Integer fromBed = s.bedNo;
+                s.status = newStatus;
+                s.dormId = null;
+                s.bedNo = null;
+                s.checkInDate = null;
+                studentDao.update(s);
+                stayRecordDao.insert(StayRecord.of(
+                        s, StayRecord.ACTION_ARCHIVE,
+                        fromDorm, fromBed, null, null, operator, "批量" + label));
+                count++;
+            }
+            return count;
+        });
+    }
+
+    /** 恢复归档学生为在校未分配状态 */
+    @WorkerThread
+    public boolean restore(long studentId) {
+        return db.runInTransaction(() -> {
+            Student s = studentDao.getById(studentId);
+            if (s == null || !s.isArchived()) {
+                return false;
+            }
+            s.status = Student.STATUS_ACTIVE;
+            studentDao.update(s);
+            stayRecordDao.insert(StayRecord.of(
+                    s, StayRecord.ACTION_RESTORE,
+                    null, null, null, null, operator, null));
+            return true;
         });
     }
 

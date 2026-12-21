@@ -51,6 +51,20 @@
                     android:textSize="12sp"
                     tools:background="@color/tag_male"
                     tools:text="男寝" />
+
+                <TextView
+                    android:id="@+id/room_status_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="1dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:background="@color/colorAccent"
+                    tools:text="维修中"
+                    tools:visibility="visible" />
             </LinearLayout>
 
             <TextView

@@ -20,6 +20,8 @@ public class StayRecord {
     public static final String ACTION_AUTO_ASSIGN = "AUTO_ASSIGN";
     public static final String ACTION_SWAP = "SWAP";
     public static final String ACTION_CHECK_OUT = "CHECK_OUT";
+    public static final String ACTION_ARCHIVE = "ARCHIVE";
+    public static final String ACTION_RESTORE = "RESTORE";
     public static final String ACTION_DELETE = "DELETE";
 
     @PrimaryKey(autoGenerate = true)
@@ -76,6 +78,10 @@ public class StayRecord {
             return "互换床位";
         } else if (ACTION_CHECK_OUT.equals(action)) {
             return "退宿";
+        } else if (ACTION_ARCHIVE.equals(action)) {
+            return "归档";
+        } else if (ACTION_RESTORE.equals(action)) {
+            return "恢复在校";
         } else if (ACTION_DELETE.equals(action)) {
             return "删除";
         }
@@ -96,8 +102,11 @@ public class StayRecord {
         if (ACTION_CHECK_IN.equals(action) || ACTION_AUTO_ASSIGN.equals(action)) {
             return "→ " + to;
         }
-        if (ACTION_CHECK_OUT.equals(action) || ACTION_DELETE.equals(action)) {
+        if (ACTION_CHECK_OUT.equals(action) || ACTION_DELETE.equals(action) || ACTION_ARCHIVE.equals(action)) {
             return fromDorm == null ? "未分配" : from + " → 退宿";
+        }
+        if (ACTION_RESTORE.equals(action)) {
+            return "恢复为在校未分配状态";
         }
         return from + " → " + to;
     }

@@ -51,6 +51,17 @@ public class BedAssignmentTest {
     }
 
     @Test
+    public void unavailableDorm_isRejected() {
+        Dorm maintenance = dorm(1, Gender.MALE, 4);
+        maintenance.status = Dorm.STATUS_MAINTENANCE;
+        assertEquals(BedAssignment.Result.DORM_UNAVAILABLE,
+                BedAssignment.check(student(Gender.MALE, null, null), maintenance, 1, NONE));
+        maintenance.status = Dorm.STATUS_DISABLED;
+        assertEquals(BedAssignment.Result.DORM_UNAVAILABLE,
+                BedAssignment.check(student(Gender.MALE, null, null), maintenance, 1, NONE));
+    }
+
+    @Test
     public void bedOutOfRange() {
         Student s = student(Gender.MALE, null, null);
         assertEquals(BedAssignment.Result.BED_OUT_OF_RANGE, BedAssignment.check(s, dorm(1, Gender.MALE, 4), 0, NONE));

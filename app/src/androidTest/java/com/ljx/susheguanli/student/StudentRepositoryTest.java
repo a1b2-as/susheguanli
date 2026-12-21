@@ -315,4 +315,27 @@ public class StudentRepositoryTest {
         assertEquals(3, value(repo.observeStayRecords(a)).size());
         assertEquals(3, value(repo.observeStayRecords(b)).size());
     }
+
+    @Test
+    public void archiveAndMaintenanceRoom_rulesEnforced() {
+        long a = newStudent("20260001", "甲", Gender.MALE);
+        repo.assign(a, maleDorm, 1, "2026-09-01");
+
+        // 归档自动退宿、从在校列表移入已归档列表、可恢复
+        assertTrue(repo.archive(a, Student.STATUS_GRADUATED));
+        Student archived = repo.getStudent(a);
+        assertTrue(archived.isArchived());
+        assertNull(archived.dormId);
+        assertEquals(0, value(repo.observeList(StudentDao.STATUS_ALL, null, "")).size());
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ARCHIVED, null, "")).size());
+        assertTrue(repo.restore(a));
+        assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, null, "")).size());
+
+        // 维修中宿舍禁止分配床位
+        Dorm d = db.dormDao().getById(maleDorm);
+        d.status = Dorm.STATUS_MAINTENANCE;
+        db.dormDao().update(d);
+        assertEquals(BedAssignment.Result.DORM_UNAVAILABLE, repo.assign(a, maleDorm, 1));
+        assertTrue(value(repo.observeAvailableDorms(Gender.MALE)).isEmpty());
+    }
 }

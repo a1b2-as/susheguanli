@@ -83,7 +83,10 @@ public class StudentEditViewModel extends AndroidViewModel {
         student.studentNo = form.studentNo;
         student.name = form.name;
         student.gender = form.gender;
+        student.college = form.college.isEmpty() ? null : form.college;
+        student.grade = form.grade.isEmpty() ? null : form.grade;
         student.className = form.className.isEmpty() ? null : form.className;
+        student.counselor = form.counselor.isEmpty() ? null : form.counselor;
         student.phone = form.phone.isEmpty() ? null : form.phone;
 
         saving.setValue(true);

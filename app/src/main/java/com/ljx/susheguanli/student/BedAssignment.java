@@ -16,6 +16,7 @@ public final class BedAssignment {
         OK(R.string.msg_assigned),
         NOT_FOUND(R.string.err_assign_not_found),
         GENDER_MISMATCH(R.string.err_assign_gender),
+        DORM_UNAVAILABLE(R.string.err_assign_dorm_unavailable),
         BED_OUT_OF_RANGE(R.string.err_assign_bed_range),
         BED_TAKEN(R.string.err_assign_bed_taken),
         SAME_BED(R.string.err_assign_same_bed);
@@ -39,6 +40,9 @@ public final class BedAssignment {
         }
         if (!student.gender.equals(dorm.gender)) {
             return Result.GENDER_MISMATCH;
+        }
+        if (!dorm.isAvailableForAssign()) {
+            return Result.DORM_UNAVAILABLE;
         }
         if (bedNo < 1 || bedNo > dorm.capacity) {
             return Result.BED_OUT_OF_RANGE;

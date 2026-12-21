@@ -67,7 +67,9 @@ public class StayRecordAdapter extends ListAdapter<StayRecord, StayRecordAdapter
     }
 
     private static int badgeColor(String action) {
-        if (StayRecord.ACTION_CHECK_OUT.equals(action) || StayRecord.ACTION_DELETE.equals(action)) {
+        if (StayRecord.ACTION_CHECK_OUT.equals(action)
+                || StayRecord.ACTION_DELETE.equals(action)
+                || StayRecord.ACTION_ARCHIVE.equals(action)) {
             return R.color.status_full;
         }
         if (StayRecord.ACTION_MOVE.equals(action) || StayRecord.ACTION_SWAP.equals(action)) {

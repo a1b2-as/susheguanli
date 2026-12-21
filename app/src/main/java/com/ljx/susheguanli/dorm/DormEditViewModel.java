@@ -111,6 +111,7 @@ public class DormEditViewModel extends AndroidViewModel {
         dorm.floor = DormValidator.resolveFloor(form.floor, form.roomNo);
         dorm.capacity = Integer.parseInt(form.capacity.trim());
         dorm.gender = form.gender;
+        dorm.status = form.status == null ? Dorm.STATUS_ACTIVE : form.status;
         dorm.note = form.note.isEmpty() ? null : form.note;
 
         if (repository.save(dorm) == DormRepository.SaveResult.DUPLICATE_ROOM) {

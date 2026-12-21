@@ -80,6 +80,22 @@
 
                 <TextView
                     style="@style/InfoLabel"
+                    android:text="@string/label_dorm_status" />
+
+                <TextView
+                    android:id="@+id/dorm_status"
+                    style="@style/InfoValue"
+                    tools:text="可入住" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/InfoLabel"
                     android:text="@string/label_occupancy" />
 
                 <TextView

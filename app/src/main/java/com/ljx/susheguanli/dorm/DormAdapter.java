@@ -53,11 +53,24 @@ public class DormAdapter extends ListAdapter<DormWithOccupancy, DormAdapter.Hold
         boolean female = Gender.FEMALE.equals(dorm.gender);
         holder.gender.setText(female ? R.string.dorm_female : R.string.dorm_male);
         holder.gender.setBackgroundColor(ContextCompat.getColor(context, female ? R.color.tag_female : R.color.tag_male));
+        if (dorm.isAvailableForAssign()) {
+            holder.statusBadge.setVisibility(View.GONE);
+        } else {
+            holder.statusBadge.setVisibility(View.VISIBLE);
+            holder.statusBadge.setText(Dorm.statusLabel(dorm.status));
+            boolean disabled = Dorm.STATUS_DISABLED.equals(dorm.status);
+            holder.statusBadge.setBackgroundColor(ContextCompat.getColor(
+                    context, disabled ? R.color.status_full : R.color.colorAccent));
+        }
         holder.detail.setText(context.getString(R.string.dorm_item_detail, dorm.floor, dorm.capacity));
         holder.occupancy.setText(context.getString(R.string.dorm_occupancy_ratio, item.occupied, dorm.capacity));
         holder.progress.setMax(dorm.capacity);
         holder.progress.setProgress(item.occupied);
-        if (item.isFull()) {
+        if (!dorm.isAvailableForAssign()) {
+            holder.status.setText(Dorm.statusLabel(dorm.status));
+            holder.status.setTextColor(ContextCompat.getColor(context,
+                    Dorm.STATUS_DISABLED.equals(dorm.status) ? R.color.status_full : R.color.colorAccent));
+        } else if (item.isFull()) {
             holder.status.setText(R.string.dorm_full);
             holder.status.setTextColor(ContextCompat.getColor(context, R.color.status_full));
         } else {
@@ -70,6 +83,7 @@ public class DormAdapter extends ListAdapter<DormWithOccupancy, DormAdapter.Hold
     static class Holder extends RecyclerView.ViewHolder {
         final TextView name;
         final TextView gender;
+        final TextView statusBadge;
         final TextView detail;
         final TextView occupancy;
         final TextView status;
@@ -79,6 +93,7 @@ public class DormAdapter extends ListAdapter<DormWithOccupancy, DormAdapter.Hold
             super(view);
             name = view.findViewById(R.id.name);
             gender = view.findViewById(R.id.gender);
+            statusBadge = view.findViewById(R.id.room_status_badge);
             detail = view.findViewById(R.id.detail);
             occupancy = view.findViewById(R.id.occupancy);
             status = view.findViewById(R.id.status);
@@ -100,6 +115,7 @@ public class DormAdapter extends ListAdapter<DormWithOccupancy, DormAdapter.Hold
                     && a.dorm.building.equals(b.dorm.building)
                     && a.dorm.roomNo.equals(b.dorm.roomNo)
                     && a.dorm.gender.equals(b.dorm.gender)
+                    && Objects.equals(a.dorm.status, b.dorm.status)
                     && Objects.equals(a.dorm.note, b.dorm.note);
         }
     };

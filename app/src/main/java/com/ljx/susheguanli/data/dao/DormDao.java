@@ -50,7 +50,7 @@ public interface DormDao {
             + "WHERE (:building IS NULL OR d.building = :building) "
             + "AND (:gender IS NULL OR d.gender = :gender) "
             + "AND (d.roomNo LIKE '%' || :keyword || '%' OR d.building LIKE '%' || :keyword || '%')"
-            + ") WHERE (:onlyVacant = 0 OR occupied < capacity) "
+            + ") WHERE (:onlyVacant = 0 OR (status = 'ACTIVE' AND occupied < capacity)) "
             + "ORDER BY building, roomNo")
     LiveData<List<DormWithOccupancy>> observeAll(String building, String gender, boolean onlyVacant, String keyword);
 
@@ -58,9 +58,9 @@ public interface DormDao {
             + "FROM dorms d WHERE d.id = :id")
     LiveData<DormWithOccupancy> observeById(long id);
 
-    /** 还有空床的某性别宿舍，给学生选宿舍时用 */
+    /** 还有空床且状态为可入住的某性别宿舍，给学生选宿舍时用 */
     @Query("SELECT * FROM (SELECT d.*, (SELECT COUNT(*) FROM students s WHERE s.dormId = d.id) AS occupied "
-            + "FROM dorms d WHERE d.gender = :gender) WHERE occupied < capacity ORDER BY building, roomNo")
+            + "FROM dorms d WHERE d.gender = :gender AND d.status = 'ACTIVE') WHERE occupied < capacity ORDER BY building, roomNo")
     LiveData<List<DormWithOccupancy>> observeAvailable(String gender);
 
     @Query("SELECT DISTINCT building FROM dorms ORDER BY building")

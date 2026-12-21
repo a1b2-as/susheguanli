@@ -7,7 +7,7 @@ import com.ljx.susheguanli.R;
  */
 public final class StudentValidator {
 
-    public enum Field { STUDENT_NO, NAME, GENDER, CLASS_NAME, PHONE }
+    public enum Field { STUDENT_NO, NAME, GENDER, COLLEGE, GRADE, CLASS_NAME, COUNSELOR, PHONE }
 
     public static final class Error {
         public final Field field;
@@ -23,7 +23,10 @@ public final class StudentValidator {
         public String studentNo = "";
         public String name = "";
         public String gender;
+        public String college = "";
+        public String grade = "";
         public String className = "";
+        public String counselor = "";
         public String phone = "";
     }
 
@@ -47,8 +50,17 @@ public final class StudentValidator {
         if (form.gender == null) {
             return new Error(Field.GENDER, R.string.err_student_gender_empty);
         }
+        if (form.college.length() > 30) {
+            return new Error(Field.COLLEGE, R.string.err_college_too_long);
+        }
+        if (form.grade.length() > 20) {
+            return new Error(Field.GRADE, R.string.err_grade_too_long);
+        }
         if (form.className.length() > 30) {
             return new Error(Field.CLASS_NAME, R.string.err_class_too_long);
+        }
+        if (form.counselor.length() > 20) {
+            return new Error(Field.COUNSELOR, R.string.err_counselor_too_long);
         }
         if (!form.phone.isEmpty() && !form.phone.matches("1\\d{10}")) {
             return new Error(Field.PHONE, R.string.err_phone_format);

@@ -19,7 +19,7 @@ import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.User;
 
-@Database(entities = {User.class, Dorm.class, Student.class, StayRecord.class}, version = 2)
+@Database(entities = {User.class, Dorm.class, Student.class, StayRecord.class}, version = 3)
 public abstract class AppDatabase extends RoomDatabase {
     private static final String DB_NAME = "susheguanli.db";
     private static volatile AppDatabase instance;
@@ -46,6 +46,18 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** 版本 2 → 3：宿舍增加房态字段；学生增加学院、年级、辅导员和学籍状态（支持毕业归档） */
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `dorms` ADD COLUMN `status` TEXT NOT NULL DEFAULT 'ACTIVE'");
+            db.execSQL("ALTER TABLE `students` ADD COLUMN `college` TEXT");
+            db.execSQL("ALTER TABLE `students` ADD COLUMN `grade` TEXT");
+            db.execSQL("ALTER TABLE `students` ADD COLUMN `counselor` TEXT");
+            db.execSQL("ALTER TABLE `students` ADD COLUMN `status` TEXT NOT NULL DEFAULT 'ACTIVE'");
+        }
+    };
+
     public abstract UserDao userDao();
 
     public abstract DormDao dormDao();
@@ -61,7 +73,7 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, DB_NAME)
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .build();
                 }
             }

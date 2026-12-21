@@ -129,6 +129,9 @@ public final class AutoAssignPlanner {
         List<Student> femaleUnassigned = new ArrayList<>();
 
         for (Student s : allStudents) {
+            if (s.isArchived()) {
+                continue;
+            }
             if (s.isCheckedIn()) {
                 if (s.bedNo != null) {
                     occupiedByDorm.computeIfAbsent(s.dormId, k -> new HashSet<>()).add(s.bedNo);
@@ -168,7 +171,7 @@ public final class AutoAssignPlanner {
                                              Map<Long, Map<String, Integer>> classesByDorm) {
         List<Dorm> matched = new ArrayList<>();
         for (Dorm d : dorms) {
-            if (gender.equals(d.gender)) {
+            if (gender.equals(d.gender) && d.isAvailableForAssign()) {
                 matched.add(d);
             }
         }

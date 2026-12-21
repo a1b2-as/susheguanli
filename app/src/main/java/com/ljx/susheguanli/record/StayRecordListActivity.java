@@ -56,6 +56,8 @@ public class StayRecordListActivity extends AppCompatActivity {
         addChip(chips, R.string.record_action_auto_assign, StayRecord.ACTION_AUTO_ASSIGN);
         addChip(chips, R.string.record_action_swap, StayRecord.ACTION_SWAP);
         addChip(chips, R.string.record_action_check_out, StayRecord.ACTION_CHECK_OUT);
+        addChip(chips, R.string.record_action_archive, StayRecord.ACTION_ARCHIVE);
+        addChip(chips, R.string.record_action_restore, StayRecord.ACTION_RESTORE);
         addChip(chips, R.string.record_action_delete, StayRecord.ACTION_DELETE);
         chips.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {

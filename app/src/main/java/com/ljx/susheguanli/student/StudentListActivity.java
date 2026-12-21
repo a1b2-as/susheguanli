@@ -27,6 +27,7 @@ import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.common.AppExecutors;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.Gender;
+import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 import com.ljx.susheguanli.stats.CheckInCsvExporter;
 
@@ -130,11 +131,16 @@ public class StudentListActivity extends AppCompatActivity {
         viewModel.batchOutcome().observe(this, event -> {
             StudentListViewModel.BatchOutcome outcome = event.getContentIfNotHandled();
             if (outcome != null) {
-                String msg = outcome.isDelete
-                        ? getString(R.string.msg_batch_deleted, outcome.count)
-                        : outcome.count == 0
-                        ? getString(R.string.msg_batch_checked_out_none)
-                        : getString(R.string.msg_batch_checked_out, outcome.count);
+                String msg;
+                if (outcome.type == StudentListViewModel.BatchOutcome.TYPE_DELETE) {
+                    msg = getString(R.string.msg_batch_deleted, outcome.count);
+                } else if (outcome.type == StudentListViewModel.BatchOutcome.TYPE_ARCHIVE) {
+                    msg = getString(R.string.msg_batch_archived, outcome.count);
+                } else {
+                    msg = outcome.count == 0
+                            ? getString(R.string.msg_batch_checked_out_none)
+                            : getString(R.string.msg_batch_checked_out, outcome.count);
+                }
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 exitSelectionMode();
             }
@@ -170,6 +176,7 @@ public class StudentListActivity extends AppCompatActivity {
         addChip(chips, R.string.filter_all, StudentDao.STATUS_ALL);
         addChip(chips, R.string.filter_checked_in, StudentDao.STATUS_CHECKED_IN);
         addChip(chips, R.string.filter_unassigned, StudentDao.STATUS_UNASSIGNED);
+        addChip(chips, R.string.filter_archived, StudentDao.STATUS_ARCHIVED);
         chips.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
                 Chip chip = group.findViewById(checkedIds.get(0));
@@ -206,6 +213,7 @@ public class StudentListActivity extends AppCompatActivity {
                 startActivity(new Intent(this, StudentEditActivity.class)));
         findViewById(R.id.btn_batch_select_all).setOnClickListener(v -> adapter.selectAllCurrent());
         findViewById(R.id.btn_batch_check_out).setOnClickListener(v -> confirmBatchCheckOut());
+        findViewById(R.id.btn_batch_archive).setOnClickListener(v -> confirmBatchArchive());
         findViewById(R.id.btn_batch_delete).setOnClickListener(v -> confirmBatchDelete());
     }
 
@@ -242,6 +250,29 @@ public class StudentListActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.batch_check_out_message, ids.size()))
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.action_batch_check_out, (d, w) -> viewModel.checkOutBatch(ids))
+                .show();
+    }
+
+    private void confirmBatchArchive() {
+        List<Long> ids = adapter.selectedIds();
+        if (ids.isEmpty()) {
+            Toast.makeText(this, R.string.msg_select_students_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = {
+                getString(R.string.student_status_graduated),
+                getString(R.string.student_status_suspended),
+                getString(R.string.student_status_withdrawn)
+        };
+        String[] statuses = {
+                Student.STATUS_GRADUATED,
+                Student.STATUS_SUSPENDED,
+                Student.STATUS_WITHDRAWN
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.batch_archive_title, ids.size()))
+                .setItems(labels, (d, which) -> viewModel.archiveBatch(ids, statuses[which]))
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 

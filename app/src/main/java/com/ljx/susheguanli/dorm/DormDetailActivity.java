@@ -101,6 +101,10 @@ public class DormDetailActivity extends AppCompatActivity {
 
     private void onBedClick(Bed bed) {
         if (bed.isEmpty()) {
+            if (current != null && !current.dorm.isAvailableForAssign()) {
+                Toast.makeText(this, R.string.err_assign_dorm_unavailable, Toast.LENGTH_SHORT).show();
+                return;
+            }
             viewModel.loadCandidates(bed.number);
         } else {
             startActivity(new Intent(this, StudentDetailActivity.class)
@@ -142,6 +146,10 @@ public class DormDetailActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.room)).setText(getString(R.string.dorm_room_with_floor, dorm.roomNo, dorm.floor));
         ((TextView) findViewById(R.id.type)).setText(getString(R.string.dorm_type,
                 getString(Gender.FEMALE.equals(dorm.gender) ? R.string.dorm_female : R.string.dorm_male), dorm.capacity));
+        TextView statusView = findViewById(R.id.dorm_status);
+        statusView.setText(Dorm.statusLabel(dorm.status));
+        statusView.setTextColor(getColor(dorm.isAvailableForAssign() ? R.color.status_vacant
+                : Dorm.STATUS_DISABLED.equals(dorm.status) ? R.color.status_full : R.color.colorAccent));
         ((TextView) findViewById(R.id.occupancy)).setText(item.isFull()
                 ? getString(R.string.dorm_occupancy_full, item.occupied)
                 : getString(R.string.dorm_occupancy_detail, item.occupied, item.vacancies()));

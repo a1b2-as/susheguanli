@@ -36,6 +36,7 @@ public class DormEditActivity extends AppCompatActivity {
     private EditText capacity;
     private EditText note;
     private RadioGroup gender;
+    private RadioGroup dormStatus;
     private TextView genderError;
 
     @Override
@@ -53,6 +54,7 @@ public class DormEditActivity extends AppCompatActivity {
         capacity = findViewById(R.id.capacity);
         note = findViewById(R.id.note);
         gender = findViewById(R.id.gender);
+        dormStatus = findViewById(R.id.dorm_status);
         genderError = findViewById(R.id.gender_error);
         MaterialButton save = findViewById(R.id.save);
 
@@ -66,6 +68,7 @@ public class DormEditActivity extends AppCompatActivity {
         if (savedInstanceState == null && !viewModel.isEditing()) {
             capacity.setText("4");
             gender.check(R.id.gender_male);
+            dormStatus.check(R.id.status_active);
         }
 
         viewModel.buildings().observe(this, list -> building.setAdapter(
@@ -104,6 +107,13 @@ public class DormEditActivity extends AppCompatActivity {
         floor.setText(String.valueOf(dorm.floor));
         capacity.setText(String.valueOf(dorm.capacity));
         gender.check(Gender.FEMALE.equals(dorm.gender) ? R.id.gender_female : R.id.gender_male);
+        if (Dorm.STATUS_MAINTENANCE.equals(dorm.status)) {
+            dormStatus.check(R.id.status_maintenance);
+        } else if (Dorm.STATUS_DISABLED.equals(dorm.status)) {
+            dormStatus.check(R.id.status_disabled);
+        } else {
+            dormStatus.check(R.id.status_active);
+        }
         note.setText(dorm.note);
     }
 
@@ -116,6 +126,9 @@ public class DormEditActivity extends AppCompatActivity {
         int checked = gender.getCheckedRadioButtonId();
         form.gender = checked == R.id.gender_female ? Gender.FEMALE
                 : checked == R.id.gender_male ? Gender.MALE : null;
+        int statusId = dormStatus.getCheckedRadioButtonId();
+        form.status = statusId == R.id.status_maintenance ? Dorm.STATUS_MAINTENANCE
+                : statusId == R.id.status_disabled ? Dorm.STATUS_DISABLED : Dorm.STATUS_ACTIVE;
         form.note = note.getText().toString().trim();
         return form;
     }

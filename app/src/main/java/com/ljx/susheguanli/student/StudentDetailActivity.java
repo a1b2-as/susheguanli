@@ -65,6 +65,8 @@ public class StudentDetailActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.btn_check_out).setOnClickListener(v -> confirmCheckOut());
+        findViewById(R.id.btn_archive).setOnClickListener(v -> pickArchiveStatus());
+        findViewById(R.id.btn_restore).setOnClickListener(v -> viewModel.restore());
         findViewById(R.id.dorm_card).setOnClickListener(v -> {
             if (current != null && current.student.isCheckedIn()) {
                 startActivity(new Intent(this, DormDetailActivity.class)
@@ -119,24 +121,55 @@ public class StudentDetailActivity extends AppCompatActivity {
         toolbar.setTitle(s.name);
         ((TextView) findViewById(R.id.student_no)).setText(s.studentNo);
         ((TextView) findViewById(R.id.gender)).setText(Gender.label(s.gender));
+        TextView statusView = findViewById(R.id.student_status);
+        statusView.setText(Student.statusLabel(s.status));
+        statusView.setTextColor(getColor(s.isArchived() ? R.color.colorAccent : R.color.status_vacant));
+        showOptional(R.id.college_row, R.id.college, s.college);
+        showOptional(R.id.grade_row, R.id.grade, s.grade);
         showOptional(R.id.class_row, R.id.class_name, s.className);
+        showOptional(R.id.counselor_row, R.id.counselor, s.counselor);
         showOptional(R.id.phone_row, R.id.phone, s.phone);
 
         TextView dorm = findViewById(R.id.dorm);
         TextView checkIn = findViewById(R.id.check_in);
         MaterialButton assign = findViewById(R.id.btn_assign);
+        boolean archived = s.isArchived();
         if (s.isCheckedIn()) {
             dorm.setText(getString(R.string.student_dorm_bed, item.dormName(), s.bedNo));
             checkIn.setText(getString(R.string.student_check_in_date, s.checkInDate));
             checkIn.setVisibility(View.VISIBLE);
             assign.setText(R.string.action_move);
         } else {
-            dorm.setText(R.string.student_unassigned);
+            dorm.setText(archived ? Student.statusLabel(s.status) : getString(R.string.student_unassigned));
             checkIn.setVisibility(View.GONE);
             assign.setText(R.string.action_assign);
         }
-        findViewById(R.id.btn_swap).setVisibility(s.isCheckedIn() ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_check_out).setVisibility(s.isCheckedIn() ? View.VISIBLE : View.GONE);
+        assign.setVisibility(archived ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btn_swap).setVisibility(!archived && s.isCheckedIn() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_check_out).setVisibility(!archived && s.isCheckedIn() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_archive).setVisibility(archived ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btn_restore).setVisibility(archived ? View.VISIBLE : View.GONE);
+    }
+
+    private void pickArchiveStatus() {
+        if (current == null || current.student.isArchived()) {
+            return;
+        }
+        String[] labels = {
+                getString(R.string.student_status_graduated),
+                getString(R.string.student_status_suspended),
+                getString(R.string.student_status_withdrawn)
+        };
+        String[] statuses = {
+                Student.STATUS_GRADUATED,
+                Student.STATUS_SUSPENDED,
+                Student.STATUS_WITHDRAWN
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_archive_student)
+                .setItems(labels, (d, which) -> viewModel.archive(statuses[which]))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void showSwapPicker(List<StudentWithDorm> candidates) {

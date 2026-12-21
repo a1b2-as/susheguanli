@@ -29,11 +29,15 @@ public class StudentListViewModel extends AndroidViewModel {
     private LiveData<List<StudentWithDorm>> currentQuery;
 
     public static final class BatchOutcome {
-        public final boolean isDelete;
+        public static final int TYPE_CHECK_OUT = 0;
+        public static final int TYPE_ARCHIVE = 1;
+        public static final int TYPE_DELETE = 2;
+
+        public final int type;
         public final int count;
 
-        BatchOutcome(boolean isDelete, int count) {
-            this.isDelete = isDelete;
+        BatchOutcome(int type, int count) {
+            this.type = type;
             this.count = count;
         }
     }
@@ -89,14 +93,21 @@ public class StudentListViewModel extends AndroidViewModel {
     public void checkOutBatch(List<Long> ids) {
         AppExecutors.io().execute(() -> {
             int count = repository.checkOutBatch(ids);
-            batchOutcome.postValue(new Event<>(new BatchOutcome(false, count)));
+            batchOutcome.postValue(new Event<>(new BatchOutcome(BatchOutcome.TYPE_CHECK_OUT, count)));
+        });
+    }
+
+    public void archiveBatch(List<Long> ids, String status) {
+        AppExecutors.io().execute(() -> {
+            int count = repository.archiveBatch(ids, status);
+            batchOutcome.postValue(new Event<>(new BatchOutcome(BatchOutcome.TYPE_ARCHIVE, count)));
         });
     }
 
     public void deleteBatch(List<Long> ids) {
         AppExecutors.io().execute(() -> {
             int count = repository.deleteBatch(ids);
-            batchOutcome.postValue(new Event<>(new BatchOutcome(true, count)));
+            batchOutcome.postValue(new Event<>(new BatchOutcome(BatchOutcome.TYPE_DELETE, count)));
         });
     }
 

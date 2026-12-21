@@ -141,4 +141,20 @@ public class AutoAssignPlannerTest {
         assertEquals(2, plan.assignedCount());
         assertEquals(0, plan.shortageCount());
     }
+
+    @Test
+    public void skipsMaintenanceDormsAndArchivedStudents() {
+        Dorm m = dorm(1, "1号楼", "101", Gender.MALE, 4);
+        m.status = Dorm.STATUS_MAINTENANCE;
+        Dorm ok = dorm(2, "1号楼", "102", Gender.MALE, 2);
+
+        Student active = student(1, "2026001", "在校", Gender.MALE, "计科1班");
+        Student archived = student(2, "2026002", "毕业", Gender.MALE, "计科1班");
+        archived.status = Student.STATUS_GRADUATED;
+
+        AutoAssignPlanner.Plan plan = AutoAssignPlanner.plan(Arrays.asList(m, ok), Arrays.asList(active, archived));
+        assertEquals(1, plan.totalUnassigned());
+        assertEquals(1, plan.assignedCount());
+        assertEquals(2L, plan.assignments.get(0).dormId);
+    }
 }

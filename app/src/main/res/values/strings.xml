@@ -59,6 +59,11 @@
     <string name="label_building">楼栋</string>
     <string name="label_room">房间</string>
     <string name="label_type">类型</string>
+    <string name="label_dorm_status">房态</string>
+    <string name="dorm_status_active">可入住</string>
+    <string name="dorm_status_maintenance">维修中</string>
+    <string name="dorm_status_disabled">已停用</string>
+    <string name="err_assign_dorm_unavailable">该宿舍当前维修中或已停用，无法分配床位</string>
     <string name="label_occupancy">入住</string>
     <string name="label_note">备注</string>
     <string name="dorm_room_with_floor">%1$s（%2$d 楼）</string>
@@ -126,6 +131,7 @@
     <string name="filter_all">全部</string>
     <string name="filter_checked_in">已入住</string>
     <string name="filter_unassigned">未分配</string>
+    <string name="filter_archived">已归档</string>
     <string name="student_summary">共 %1$d 名学生，未分配宿舍 %2$d 名</string>
     <string name="student_empty">还没有学生，点右下角的 + 添加</string>
     <string name="student_empty_filtered">没有符合条件的学生</string>
@@ -133,6 +139,26 @@
     <string name="student_unassigned">未分配宿舍</string>
     <string name="label_student_no">学号</string>
     <string name="label_gender">性别</string>
+    <string name="label_student_status">状态</string>
+    <string name="label_college">学院</string>
+    <string name="label_grade">年级</string>
+    <string name="label_counselor">辅导员</string>
+    <string name="hint_college">学院（选填）</string>
+    <string name="hint_grade">年级（选填，如 2026级）</string>
+    <string name="hint_counselor">辅导员（选填）</string>
+    <string name="err_college_too_long">学院名称不超过 30 个字</string>
+    <string name="err_grade_too_long">年级不超过 20 个字</string>
+    <string name="err_counselor_too_long">辅导员姓名不超过 20 个字</string>
+    <string name="student_status_graduated">已毕业</string>
+    <string name="student_status_suspended">休学</string>
+    <string name="student_status_withdrawn">退学</string>
+    <string name="action_archive_student">毕业 / 归档</string>
+    <string name="action_archive_short">归档</string>
+    <string name="action_restore_student">恢复在校</string>
+    <string name="batch_archive_title">批量归档选中的 %1$d 名学生</string>
+    <string name="msg_student_archived">已归档并释放床位</string>
+    <string name="msg_student_restored">已恢复为在校状态</string>
+    <string name="msg_batch_archived">已归档 %1$d 名学生并释放床位</string>
     <string name="label_class">班级</string>
     <string name="label_phone">电话</string>
     <string name="student_dorm_title">住宿</string>
@@ -278,5 +304,7 @@
     <string name="record_action_auto_assign">自动分配</string>
     <string name="record_action_swap">互换床位</string>
     <string name="record_action_check_out">退宿</string>
+    <string name="record_action_archive">归档</string>
+    <string name="record_action_restore">恢复在校</string>
     <string name="record_action_delete">删除</string>
 </resources>

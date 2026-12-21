@@ -84,6 +84,22 @@ public class StudentDetailViewModel extends AndroidViewModel {
         });
     }
 
+    public void archive(String newStatus) {
+        AppExecutors.io().execute(() -> {
+            if (repository.archive(studentId, newStatus)) {
+                message.postValue(new Event<>(R.string.msg_student_archived));
+            }
+        });
+    }
+
+    public void restore() {
+        AppExecutors.io().execute(() -> {
+            if (repository.restore(studentId)) {
+                message.postValue(new Event<>(R.string.msg_student_restored));
+            }
+        });
+    }
+
     public void delete() {
         AppExecutors.io().execute(() -> {
             repository.delete(studentId);

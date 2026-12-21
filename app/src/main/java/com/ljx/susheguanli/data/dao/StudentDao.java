@@ -21,6 +21,8 @@ public interface StudentDao {
     int STATUS_CHECKED_IN = 1;
     /** 列表筛选：未分配宿舍 */
     int STATUS_UNASSIGNED = 2;
+    /** 列表筛选：已归档（毕业/休学/退学） */
+    int STATUS_ARCHIVED = 3;
 
     /** 学号重复，或床位已被占用时抛出 SQLiteConstraintException */
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -43,7 +45,7 @@ public interface StudentDao {
     @Query("SELECT * FROM students WHERE id IN (:ids)")
     List<Student> getByIds(List<Long> ids);
 
-    @Query("SELECT * FROM students ORDER BY studentNo")
+    @Query("SELECT * FROM students WHERE status = 'ACTIVE' ORDER BY studentNo")
     List<Student> getAll();
 
     @Query("SELECT * FROM students WHERE dormId = :dormId ORDER BY bedNo")
@@ -65,10 +67,13 @@ public interface StudentDao {
      */
     @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
             + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id "
-            + "WHERE (:status = 0 OR (:status = 1 AND s.dormId IS NOT NULL) OR (:status = 2 AND s.dormId IS NULL)) "
+            + "WHERE ((:status = 3 AND s.status != 'ACTIVE') "
+            + "OR (:status != 3 AND s.status = 'ACTIVE' "
+            + "AND (:status = 0 OR (:status = 1 AND s.dormId IS NOT NULL) OR (:status = 2 AND s.dormId IS NULL)))) "
             + "AND (:gender IS NULL OR s.gender = :gender) "
             + "AND (s.name LIKE '%' || :keyword || '%' OR s.studentNo LIKE '%' || :keyword || '%' "
-            + "OR IFNULL(s.className, '') LIKE '%' || :keyword || '%') "
+            + "OR IFNULL(s.className, '') LIKE '%' || :keyword || '%' "
+            + "OR IFNULL(s.college, '') LIKE '%' || :keyword || '%') "
             + "ORDER BY s.studentNo")
     LiveData<List<StudentWithDorm>> observeList(int status, String gender, String keyword);
 
@@ -76,14 +81,14 @@ public interface StudentDao {
             + "FROM students s LEFT JOIN dorms d ON s.dormId = d.id WHERE s.id = :id")
     LiveData<StudentWithDorm> observeById(long id);
 
-    /** 还没分配宿舍的某性别学生，给空床安排人时用 */
-    @Query("SELECT * FROM students WHERE dormId IS NULL AND gender = :gender ORDER BY studentNo")
+    /** 还没分配宿舍的某性别在校学生，给空床安排人时用 */
+    @Query("SELECT * FROM students WHERE status = 'ACTIVE' AND dormId IS NULL AND gender = :gender ORDER BY studentNo")
     List<Student> unassigned(String gender);
 
-    /** 已入住的同性别其他学生，用于互换床位 */
+    /** 已入住的同性别其他在校学生，用于互换床位 */
     @Query("SELECT s.*, d.building AS building, d.roomNo AS roomNo "
             + "FROM students s JOIN dorms d ON s.dormId = d.id "
-            + "WHERE s.gender = :gender AND s.id != :excludeId "
+            + "WHERE s.status = 'ACTIVE' AND s.gender = :gender AND s.id != :excludeId "
             + "ORDER BY d.building, d.roomNo, s.bedNo")
     List<StudentWithDorm> checkedInOthers(String gender, long excludeId);
 
