@@ -26,6 +26,10 @@ public interface StudentDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     long insert(Student student);
 
+    /** 批量导入时用：学号已存在则返回 -1，不中断事务 */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    long insertIgnore(Student student);
+
     /** 学号重复，或床位已被占用时抛出 SQLiteConstraintException */
     @Update
     int update(Student student);

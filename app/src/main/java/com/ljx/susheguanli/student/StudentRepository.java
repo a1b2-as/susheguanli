@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteConstraintException;
 import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 
+import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.data.AppDatabase;
 import com.ljx.susheguanli.data.dao.DormDao;
 import com.ljx.susheguanli.data.dao.StudentDao;
@@ -15,6 +16,7 @@ import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,6 +25,16 @@ import java.util.List;
  */
 public class StudentRepository {
     public enum SaveResult { OK, DUPLICATE_NO, GENDER_LOCKED, NOT_FOUND }
+
+    public static final class ImportResult {
+        public final int added;
+        public final List<StudentImportParser.Issue> skipped;
+
+        ImportResult(int added, List<StudentImportParser.Issue> skipped) {
+            this.added = added;
+            this.skipped = skipped;
+        }
+    }
 
     private final AppDatabase db;
     private final StudentDao studentDao;
@@ -142,6 +154,25 @@ public class StudentRepository {
         student.checkInDate = null;
         studentDao.update(student);
         return true;
+    }
+
+    /** 批量导入学生，单个事务内写入；学号已存在的行自动跳过并记录明细 */
+    @WorkerThread
+    public ImportResult importBatch(List<StudentImportParser.Row> rows) {
+        return db.runInTransaction(() -> {
+            int added = 0;
+            List<StudentImportParser.Issue> skipped = new ArrayList<>();
+            for (StudentImportParser.Row row : rows) {
+                long id = studentDao.insertIgnore(row.student);
+                if (id > 0) {
+                    added++;
+                } else {
+                    skipped.add(new StudentImportParser.Issue(
+                            row.lineNumber, row.student.studentNo, R.string.msg_import_dup_exists));
+                }
+            }
+            return new ImportResult(added, skipped);
+        });
     }
 
     @WorkerThread

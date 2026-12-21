@@ -191,4 +191,18 @@ public class StudentRepositoryTest {
         assertTrue(value(repo.observeAvailableDorms(Gender.MALE)).isEmpty());
         assertEquals(1, value(repo.observeAvailableDorms(Gender.FEMALE)).size());
     }
+
+    @Test
+    public void importBatch_insertsNewAndSkipsDuplicates() {
+        newStudent("20260101", "已存在", Gender.MALE);
+        StudentImportParser.ParseResult parsed = StudentImportParser.parse(
+                "20260101,张三,男,计科1班,13800138001\n"
+                + "20260102,李四,男,计科1班,13800138002\n"
+                + "20260103,王芳,女,计科2班,13800138003");
+        StudentRepository.ImportResult result = repo.importBatch(parsed.validRows);
+        assertEquals(2, result.added);
+        assertEquals(1, result.skipped.size());
+        assertEquals("20260101", result.skipped.get(0).detail);
+        assertEquals(3, value(repo.observeList(StudentDao.STATUS_ALL, "")).size());
+    }
 }

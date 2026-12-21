@@ -33,6 +33,9 @@
         <activity
             android:name=".student.StudentEditActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".student.StudentImportActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".student.AssignBedActivity" />
         <activity android:name=".stats.StatsActivity" />
     </application>

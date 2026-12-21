@@ -165,6 +165,31 @@
     <string name="err_phone_format">请输入 11 位手机号</string>
     <string name="err_student_missing">学生不存在，可能已被删除</string>
 
+    <!-- 批量导入学生 -->
+    <string name="student_import_menu">批量导入</string>
+    <string name="student_import_title">批量导入学生</string>
+    <string name="student_import_format_title">格式说明</string>
+    <string name="student_import_format_hint">每行一名学生：学号,姓名,性别,班级,手机号。\n性别支持 男/女 或 M/F；班级、手机号可留空；自动忽略空行与表头。</string>
+    <string name="student_import_pick_csv">选择 CSV 文件</string>
+    <string name="student_import_fill_sample">填入示例</string>
+    <string name="student_import_hint">粘贴学生名单或选择 CSV 文件</string>
+    <string name="student_import_action">开始导入</string>
+    <string name="student_import_preview_empty">请选择 CSV 文件或粘贴多行文本</string>
+    <string name="student_import_preview">已识别 %1$d 条有效记录，重复跳过 %2$d 条，格式错误 %3$d 行</string>
+    <string name="student_import_result_title">导入结果</string>
+    <string name="msg_import_loaded">已读取 CSV 内容，确认后点击开始导入</string>
+    <string name="msg_import_summary">成功导入 %1$d 名，跳过 %2$d 名，错误 %3$d 行。</string>
+    <string name="import_skipped_title">跳过明细：</string>
+    <string name="import_errors_title">错误明细：</string>
+    <string name="import_issue_line">第 %1$d 行（%2$s）：%3$s</string>
+    <string name="import_issue_more">……等共 %1$d 条</string>
+    <string name="msg_import_dup_in_batch">当前文本中学号重复</string>
+    <string name="msg_import_dup_exists">学号已存在</string>
+    <string name="err_import_empty">请先选择 CSV 文件或粘贴学生数据</string>
+    <string name="err_import_read_failed">读取文件失败，请确认文件可访问</string>
+    <string name="err_import_columns">至少需要学号、姓名、性别三列</string>
+    <string name="err_import_gender">性别请填 男/女 或 M/F</string>
+
     <!-- 分配床位 -->
     <string name="assign_title">分配宿舍</string>
     <string name="assign_hint">为 %1$s（%2$s）选择宿舍，下面只列出还有空床的%3$s</string>

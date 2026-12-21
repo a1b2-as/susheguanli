@@ -36,6 +36,14 @@ public class StudentListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_student_list);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_student_list);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_import) {
+                startActivity(new Intent(this, StudentImportActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         summary = findViewById(R.id.summary);
         empty = findViewById(R.id.empty);
