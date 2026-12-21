@@ -6,7 +6,10 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 
+import com.ljx.susheguanli.common.AppExecutors;
+import com.ljx.susheguanli.common.Event;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 
@@ -18,6 +21,8 @@ import java.util.List;
 public class StudentListViewModel extends AndroidViewModel {
     private final StudentRepository repository;
     private final MediatorLiveData<List<StudentWithDorm>> students = new MediatorLiveData<>();
+    private final MutableLiveData<Event<AutoAssignPlanner.Plan>> autoAssignPlan = new MutableLiveData<>();
+    private final MutableLiveData<Event<StudentRepository.AutoAssignResult>> autoAssignResult = new MutableLiveData<>();
     private LiveData<List<StudentWithDorm>> currentQuery;
     private int status = StudentDao.STATUS_ALL;
     private String keyword = "";
@@ -30,6 +35,22 @@ public class StudentListViewModel extends AndroidViewModel {
 
     public LiveData<List<StudentWithDorm>> students() {
         return students;
+    }
+
+    public LiveData<Event<AutoAssignPlanner.Plan>> autoAssignPlan() {
+        return autoAssignPlan;
+    }
+
+    public LiveData<Event<StudentRepository.AutoAssignResult>> autoAssignResult() {
+        return autoAssignResult;
+    }
+
+    public void requestAutoAssignPreview() {
+        AppExecutors.io().execute(() -> autoAssignPlan.postValue(new Event<>(repository.previewAutoAssign())));
+    }
+
+    public void confirmAutoAssign() {
+        AppExecutors.io().execute(() -> autoAssignResult.postValue(new Event<>(repository.applyAutoAssign())));
     }
 
     public int status() {

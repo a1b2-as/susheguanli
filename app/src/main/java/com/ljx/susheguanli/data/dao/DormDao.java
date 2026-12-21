@@ -33,6 +33,9 @@ public interface DormDao {
     @Query("SELECT * FROM dorms WHERE id = :id")
     Dorm getById(long id);
 
+    @Query("SELECT * FROM dorms ORDER BY building, roomNo")
+    List<Dorm> getAll();
+
     /**
      * 宿舍列表及入住人数。
      *

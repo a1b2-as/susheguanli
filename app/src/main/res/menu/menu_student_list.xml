@@ -5,4 +5,8 @@
         android:id="@+id/action_import"
         android:title="@string/student_import_menu"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_auto_assign"
+        android:title="@string/auto_assign_menu"
+        app:showAsAction="ifRoom" />
 </menu>

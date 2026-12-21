@@ -4,9 +4,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -18,8 +21,10 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.data.dao.StudentDao;
+import com.ljx.susheguanli.data.entity.Gender;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,6 +46,9 @@ public class StudentListActivity extends AppCompatActivity {
             if (item.getItemId() == R.id.action_import) {
                 startActivity(new Intent(this, StudentImportActivity.class));
                 return true;
+            } else if (item.getItemId() == R.id.action_auto_assign) {
+                viewModel.requestAutoAssignPreview();
+                return true;
             }
             return false;
         });
@@ -61,6 +69,21 @@ public class StudentListActivity extends AppCompatActivity {
         viewModel.students().observe(this, students -> {
             adapter.submitList(students);
             showSummary(students);
+        });
+        viewModel.autoAssignPlan().observe(this, event -> {
+            AutoAssignPlanner.Plan plan = event.getContentIfNotHandled();
+            if (plan != null) {
+                showAutoAssignPreview(plan);
+            }
+        });
+        viewModel.autoAssignResult().observe(this, event -> {
+            StudentRepository.AutoAssignResult result = event.getContentIfNotHandled();
+            if (result != null) {
+                String msg = result.shortageCount() == 0
+                        ? getString(R.string.msg_auto_assign_done, result.assigned)
+                        : getString(R.string.msg_auto_assign_partial, result.assigned, result.shortageCount());
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            }
         });
 
         addChip(chips, R.string.filter_all, StudentDao.STATUS_ALL);
@@ -99,6 +122,55 @@ public class StudentListActivity extends AppCompatActivity {
         chip.setTag(status);
         chip.setChecked(status == viewModel.status());
         group.addView(chip);
+    }
+
+    private void showAutoAssignPreview(AutoAssignPlanner.Plan plan) {
+        if (plan.totalUnassigned() == 0) {
+            Toast.makeText(this, R.string.msg_auto_assign_none, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(getString(R.string.auto_assign_summary,
+                plan.totalUnassigned(), plan.assignedCount(), plan.maleAssigned, plan.femaleAssigned));
+
+        List<String> shortages = new ArrayList<>();
+        if (plan.maleShortage > 0) {
+            shortages.add(getString(R.string.auto_assign_shortage_part, getString(R.string.gender_male), plan.maleShortage));
+        }
+        if (plan.femaleShortage > 0) {
+            shortages.add(getString(R.string.auto_assign_shortage_part, getString(R.string.gender_female), plan.femaleShortage));
+        }
+        if (!shortages.isEmpty()) {
+            sb.append("\n").append(getString(R.string.auto_assign_shortage, String.join("，", shortages)));
+        }
+
+        if (!plan.assignments.isEmpty()) {
+            sb.append("\n\n").append(getString(R.string.auto_assign_preview_list_title)).append("\n");
+            int limit = Math.min(plan.assignments.size(), 15);
+            for (int i = 0; i < limit; i++) {
+                AutoAssignPlanner.Assignment a = plan.assignments.get(i);
+                String label = TextUtils.isEmpty(a.className)
+                        ? a.studentName + "（" + Gender.label(a.gender) + "）"
+                        : a.studentName + "（" + a.className + "）";
+                sb.append(getString(R.string.auto_assign_preview_line, label, a.dormName, a.bedNo)).append("\n");
+            }
+            if (plan.assignments.size() > limit) {
+                sb.append(getString(R.string.import_issue_more, plan.assignments.size()));
+            } else {
+                sb.setLength(sb.length() - 1);
+            }
+        }
+
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.auto_assign_title)
+                .setMessage(sb.toString());
+        if (plan.assignedCount() == 0) {
+            dialog.setPositiveButton(R.string.ok, null);
+        } else {
+            dialog.setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.auto_assign_confirm, (d, w) -> viewModel.confirmAutoAssign());
+        }
+        dialog.show();
     }
 
     private void showSummary(List<StudentWithDorm> students) {

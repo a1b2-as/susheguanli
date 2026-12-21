@@ -190,6 +190,19 @@
     <string name="err_import_columns">至少需要学号、姓名、性别三列</string>
     <string name="err_import_gender">性别请填 男/女 或 M/F</string>
 
+    <!-- 一键自动分配宿舍 -->
+    <string name="auto_assign_menu">自动分配</string>
+    <string name="auto_assign_title">自动分配预览</string>
+    <string name="auto_assign_confirm">确认分配</string>
+    <string name="auto_assign_summary">未分配 %1$d 人，预计分配 %2$d 人（男 %3$d，女 %4$d）。</string>
+    <string name="auto_assign_shortage">床位不足：%1$s。</string>
+    <string name="auto_assign_shortage_part">%1$s生还差 %2$d 个床位</string>
+    <string name="auto_assign_preview_list_title">分配方案（同性别、同班级优先）：</string>
+    <string name="auto_assign_preview_line">%1$s → %2$s · %3$d 号床</string>
+    <string name="msg_auto_assign_none">所有学生都已分配宿舍</string>
+    <string name="msg_auto_assign_done">已自动分配 %1$d 名学生</string>
+    <string name="msg_auto_assign_partial">已自动分配 %1$d 名学生，仍有 %2$d 人因床位不足未分配</string>
+
     <!-- 分配床位 -->
     <string name="assign_title">分配宿舍</string>
     <string name="assign_hint">为 %1$s（%2$s）选择宿舍，下面只列出还有空床的%3$s</string>

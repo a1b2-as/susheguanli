@@ -40,6 +40,9 @@ public interface StudentDao {
     @Query("SELECT * FROM students WHERE id = :id")
     Student getById(long id);
 
+    @Query("SELECT * FROM students ORDER BY studentNo")
+    List<Student> getAll();
+
     @Query("SELECT * FROM students WHERE dormId = :dormId ORDER BY bedNo")
     LiveData<List<Student>> observeByDorm(long dormId);
 

@@ -36,6 +36,22 @@ public class StudentRepository {
         }
     }
 
+    public static final class AutoAssignResult {
+        public final int assigned;
+        public final int maleShortage;
+        public final int femaleShortage;
+
+        AutoAssignResult(int assigned, int maleShortage, int femaleShortage) {
+            this.assigned = assigned;
+            this.maleShortage = maleShortage;
+            this.femaleShortage = femaleShortage;
+        }
+
+        public int shortageCount() {
+            return maleShortage + femaleShortage;
+        }
+    }
+
     private final AppDatabase db;
     private final StudentDao studentDao;
     private final DormDao dormDao;
@@ -172,6 +188,38 @@ public class StudentRepository {
                 }
             }
             return new ImportResult(added, skipped);
+        });
+    }
+
+    /** 预览一键自动分配方案，不修改数据库 */
+    @WorkerThread
+    public AutoAssignPlanner.Plan previewAutoAssign() {
+        return AutoAssignPlanner.plan(dormDao.getAll(), studentDao.getAll());
+    }
+
+    /** 事务内重新计算并执行自动分配，避免预览与确认之间数据变化产生冲突 */
+    @WorkerThread
+    public AutoAssignResult applyAutoAssign() {
+        return applyAutoAssign(LocalDate.now().toString());
+    }
+
+    @WorkerThread
+    AutoAssignResult applyAutoAssign(String date) {
+        return db.runInTransaction(() -> {
+            AutoAssignPlanner.Plan plan = AutoAssignPlanner.plan(dormDao.getAll(), studentDao.getAll());
+            int count = 0;
+            for (AutoAssignPlanner.Assignment a : plan.assignments) {
+                Student student = studentDao.getById(a.studentId);
+                if (student == null || student.isCheckedIn()) {
+                    continue;
+                }
+                student.dormId = a.dormId;
+                student.bedNo = a.bedNo;
+                student.checkInDate = date;
+                studentDao.update(student);
+                count++;
+            }
+            return new AutoAssignResult(count, plan.maleShortage, plan.femaleShortage);
         });
     }
 

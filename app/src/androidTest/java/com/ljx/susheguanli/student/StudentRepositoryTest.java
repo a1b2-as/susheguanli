@@ -205,4 +205,52 @@ public class StudentRepositoryTest {
         assertEquals("20260101", result.skipped.get(0).detail);
         assertEquals(3, value(repo.observeList(StudentDao.STATUS_ALL, "")).size());
     }
+
+    @Test
+    public void autoAssign_groupsSameClassAndSkipsOccupiedBeds() {
+        long maleDorm2 = db.dormDao().insert(dorm("1号楼", "102", Gender.MALE, 2));
+        Student a = new Student();
+        a.studentNo = "20260001";
+        a.name = "甲";
+        a.gender = Gender.MALE;
+        a.className = "计科1班";
+        repo.save(a);
+        repo.assign(a.id, maleDorm, 1, "2026-09-01");
+
+        Student b = new Student();
+        b.studentNo = "20260002";
+        b.name = "乙";
+        b.gender = Gender.MALE;
+        b.className = "计科1班";
+        repo.save(b);
+
+        Student c = new Student();
+        c.studentNo = "20260003";
+        c.name = "丙";
+        c.gender = Gender.MALE;
+        c.className = "计科2班";
+        repo.save(c);
+
+        Student d = new Student();
+        d.studentNo = "20260004";
+        d.name = "丁";
+        d.gender = Gender.MALE;
+        d.className = "计科2班";
+        repo.save(d);
+
+        AutoAssignPlanner.Plan preview = repo.previewAutoAssign();
+        assertEquals(3, preview.assignedCount());
+        assertEquals(0, preview.shortageCount());
+
+        StudentRepository.AutoAssignResult applied = repo.applyAutoAssign("2026-12-21");
+        assertEquals(3, applied.assigned);
+        assertEquals(0, applied.shortageCount());
+
+        // 乙应与甲同住 maleDorm 的 2 号床；丙、丁同住 maleDorm2
+        assertEquals(Long.valueOf(maleDorm), repo.getStudent(b.id).dormId);
+        assertEquals(Integer.valueOf(2), repo.getStudent(b.id).bedNo);
+        assertEquals(Long.valueOf(maleDorm2), repo.getStudent(c.id).dormId);
+        assertEquals(Long.valueOf(maleDorm2), repo.getStudent(d.id).dormId);
+        assertEquals("2026-12-21", repo.getStudent(b.id).checkInDate);
+    }
 }
