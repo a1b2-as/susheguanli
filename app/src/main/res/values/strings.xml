@@ -98,6 +98,22 @@
     <string name="err_gender_empty">请选择男寝或女寝</string>
     <string name="err_gender_locked">宿舍里有学生时不能更改男女寝</string>
     <string name="err_dorm_missing">宿舍不存在，可能已被删除</string>
+    <string name="dorm_batch_add">批量生成</string>
+    <string name="dorm_batch_title">批量生成宿舍</string>
+    <string name="dorm_batch_action">开始生成</string>
+    <string name="hint_start_floor">起始楼层</string>
+    <string name="hint_end_floor">结束楼层</string>
+    <string name="hint_rooms_per_floor">每层房间数</string>
+    <string name="helper_rooms_per_floor">如 6 则生成 x01～x06</string>
+    <string name="dorm_batch_preview_title">生成预览</string>
+    <string name="dorm_batch_preview">将生成 %1$d 间宿舍（%2$s ～ %3$s），共 %4$d 个床位。已存在的房间会自动跳过。</string>
+    <string name="dorm_batch_preview_invalid">请填写有效的楼层（1～50）、每层房间数（1～99）和床位数（1～12），单次最多 500 间。</string>
+    <string name="err_batch_floor_order">结束楼层不能小于起始楼层</string>
+    <string name="err_batch_rooms_range">每层房间数为 1～99</string>
+    <string name="err_batch_too_many">单次最多批量生成 500 间宿舍</string>
+    <string name="msg_dorm_batch_added">已生成 %1$d 间宿舍</string>
+    <string name="msg_dorm_batch_partial">已生成 %1$d 间，跳过 %2$d 间已存在宿舍</string>
+    <string name="msg_dorm_batch_all_skipped">这些房间都已存在，跳过 %1$d 间</string>
     <string name="bed_pick_student">%1$s · %2$d 号床</string>
     <string name="bed_no_candidates">没有还未分配宿舍的%1$s生。可以先到“学生管理”里添加学生。</string>
 

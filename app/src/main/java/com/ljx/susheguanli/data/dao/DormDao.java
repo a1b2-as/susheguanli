@@ -19,6 +19,10 @@ public interface DormDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     long insert(Dorm dorm);
 
+    /** 批量新增宿舍，同楼栋同房间号已存在时自动跳过，对应位置返回 -1 */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    long[] insertAll(List<Dorm> dorms);
+
     @Update
     int update(Dorm dorm);
 

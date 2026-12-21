@@ -25,6 +25,9 @@
         <activity
             android:name=".dorm.DormEditActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".dorm.DormBatchActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".student.StudentListActivity" />
         <activity android:name=".student.StudentDetailActivity" />
         <activity

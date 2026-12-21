@@ -23,6 +23,16 @@ public class DormRepository {
 
     public enum DeleteResult { OK, NOT_EMPTY }
 
+    public static final class BatchResult {
+        public final int added;
+        public final int skipped;
+
+        BatchResult(int added, int skipped) {
+            this.added = added;
+            this.skipped = skipped;
+        }
+    }
+
     private final DormDao dormDao;
     private final StudentDao studentDao;
 
@@ -81,6 +91,22 @@ public class DormRepository {
         } catch (SQLiteConstraintException e) {
             return SaveResult.DUPLICATE_ROOM;
         }
+    }
+
+    /** 批量新增宿舍，已存在的房间自动跳过 */
+    @WorkerThread
+    public BatchResult addBatch(List<Dorm> dorms) {
+        if (dorms.isEmpty()) {
+            return new BatchResult(0, 0);
+        }
+        long[] ids = dormDao.insertAll(dorms);
+        int added = 0;
+        for (long id : ids) {
+            if (id > 0) {
+                added++;
+            }
+        }
+        return new BatchResult(added, ids.length - added);
     }
 
     @WorkerThread

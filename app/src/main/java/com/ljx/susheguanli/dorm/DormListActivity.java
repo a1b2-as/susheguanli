@@ -37,6 +37,14 @@ public class DormListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_dorm_list);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_dorm_list);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_batch_add) {
+                startActivity(new Intent(this, DormBatchActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         chipGroup = findViewById(R.id.building_chips);
         summary = findViewById(R.id.summary);

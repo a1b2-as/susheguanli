@@ -102,4 +102,21 @@ public class DormRepositoryTest {
         assertEquals(3, c.maxOccupiedBed);
         assertEquals(Gender.MALE, c.gender);
     }
+
+    @Test
+    public void addBatch_insertsNewAndSkipsDuplicates() {
+        repo.save(dorm("1号楼", "101"));
+
+        DormBatchPlanner.Form f = new DormBatchPlanner.Form();
+        f.building = "1号楼";
+        f.startFloor = "1";
+        f.endFloor = "1";
+        f.roomsPerFloor = "3";
+        f.capacity = "4";
+        f.gender = Gender.MALE;
+
+        DormRepository.BatchResult result = repo.addBatch(DormBatchPlanner.build(f));
+        assertEquals(2, result.added);
+        assertEquals(1, result.skipped);
+    }
 }
