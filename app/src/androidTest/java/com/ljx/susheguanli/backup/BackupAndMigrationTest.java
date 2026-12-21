@@ -12,6 +12,7 @@ import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.ljx.susheguanli.auth.AuthRepository;
 import com.ljx.susheguanli.data.AppDatabase;
 import com.ljx.susheguanli.data.entity.Dorm;
 import com.ljx.susheguanli.data.entity.Gender;
@@ -148,9 +149,9 @@ public class BackupAndMigrationTest {
         raw.setVersion(1);
         raw.close();
 
-        // 通过 Room 以 v3 打开并执行 MIGRATION_1_2 + MIGRATION_2_3
+        // 通过 Room 以 v4 打开并执行 MIGRATION_1_2 + MIGRATION_2_3 + MIGRATION_3_4
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, dbName)
-                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
                 .allowMainThreadQueries()
                 .build();
         try {
@@ -170,6 +171,27 @@ public class BackupAndMigrationTest {
             StayRecord r = StayRecord.of(s, StayRecord.ACTION_CHECK_IN, null, null, "1号楼 101", 1, "admin", null);
             assertTrue(migrated.stayRecordDao().insert(r) > 0);
             assertEquals(1, migrated.stayRecordDao().getAll().size());
+
+            // 验证 v3→v4 用户角色迁移默认值和首个注册为管理员、第二个为楼栋宿管
+            AuthRepository auth = new AuthRepository(migrated.userDao());
+            assertTrue(auth.register("root", "secret123"));
+            assertTrue(auth.register("mgr1", "secret123"));
+            User root = migrated.userDao().findByUsername("root");
+            User mgr1 = migrated.userDao().findByUsername("mgr1");
+            assertEquals(User.ROLE_ADMIN, root.role);
+            assertEquals(User.ROLE_MANAGER, mgr1.role);
+            assertEquals(AuthRepository.AccountUpdateResult.LAST_ADMIN,
+                    auth.updateAccount(root.id, User.ROLE_MANAGER, "1号楼", true));
+            assertEquals(AuthRepository.AccountUpdateResult.OK,
+                    auth.updateAccount(mgr1.id, User.ROLE_MANAGER, "1号楼", false));
+            assertEquals(AuthRepository.LoginStatus.DISABLED,
+                    auth.loginWithStatus("mgr1", "secret123").status);
+            assertEquals(AuthRepository.PasswordResult.WRONG_OLD,
+                    auth.changePassword(root.id, "wrong", "newpass1"));
+            assertEquals(AuthRepository.PasswordResult.OK,
+                    auth.changePassword(root.id, "secret123", "newpass1"));
+            assertEquals(AuthRepository.LoginStatus.OK,
+                    auth.loginWithStatus("root", "newpass1").status);
         } finally {
             migrated.close();
             dbFile.delete();

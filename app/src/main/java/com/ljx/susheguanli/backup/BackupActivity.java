@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.common.AppExecutors;
 
 import java.io.ByteArrayOutputStream;
@@ -50,6 +51,11 @@ public class BackupActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!new SessionManager(this).isAdmin()) {
+            Toast.makeText(this, R.string.err_admin_only, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_backup);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);

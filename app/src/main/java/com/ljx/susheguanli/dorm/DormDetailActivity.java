@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.data.entity.Dorm;
 import com.ljx.susheguanli.data.entity.DormWithOccupancy;
 import com.ljx.susheguanli.data.entity.Gender;
@@ -29,6 +30,7 @@ public class DormDetailActivity extends AppCompatActivity {
     public static final String EXTRA_DORM_ID = "dormId";
 
     private DormDetailViewModel viewModel;
+    private SessionManager session;
     private MaterialToolbar toolbar;
     private DormWithOccupancy current;
     private boolean deleting;
@@ -38,11 +40,15 @@ public class DormDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dorm_detail);
         long dormId = getIntent().getLongExtra(EXTRA_DORM_ID, 0);
+        session = new SessionManager(this);
 
         toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.inflateMenu(R.menu.menu_edit_delete);
         toolbar.setOnMenuItemClickListener(item -> {
+            if (!checkBuildingPermission()) {
+                return true;
+            }
             if (item.getItemId() == R.id.action_edit) {
                 startActivity(new Intent(this, DormEditActivity.class).putExtra(DormEditActivity.EXTRA_DORM_ID, dormId));
                 return true;
@@ -99,8 +105,19 @@ public class DormDetailActivity extends AppCompatActivity {
         });
     }
 
+    private boolean checkBuildingPermission() {
+        if (current == null || session.canManageBuilding(current.dorm.building)) {
+            return true;
+        }
+        Toast.makeText(this, R.string.err_no_building_permission, Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
     private void onBedClick(Bed bed) {
         if (bed.isEmpty()) {
+            if (!checkBuildingPermission()) {
+                return;
+            }
             if (current != null && !current.dorm.isAvailableForAssign()) {
                 Toast.makeText(this, R.string.err_assign_dorm_unavailable, Toast.LENGTH_SHORT).show();
                 return;

@@ -31,10 +31,12 @@
 
     <!-- 主页 -->
     <string name="main_welcome">学生宿舍管理\n欢迎您，%1$s</string>
+    <string name="main_welcome_role">学生宿舍管理\n欢迎您，%1$s\n（%2$s）</string>
     <string name="menu_dorms">宿舍管理</string>
     <string name="menu_students">学生管理</string>
     <string name="menu_stats">统计</string>
     <string name="menu_records">变动记录</string>
+    <string name="menu_accounts">账号管理</string>
     <string name="menu_backup">数据备份</string>
     <string name="logout">退出登录</string>
     <string name="logout_title">退出登录</string>
@@ -326,4 +328,34 @@
     <string name="err_backup_write_failed">写入备份文件失败，请重试</string>
     <string name="err_backup_read_failed">读取备份文件失败，请确认文件可访问</string>
     <string name="err_backup_invalid">备份文件无效：%1$s</string>
+
+    <!-- 角色权限与账号管理 -->
+    <string name="account_title">账号与权限管理</string>
+    <string name="account_current_title">当前账号</string>
+    <string name="label_username">用户名</string>
+    <string name="label_role">角色</string>
+    <string name="role_admin">总管理员</string>
+    <string name="role_manager">楼栋宿管</string>
+    <string name="action_change_password">修改密码</string>
+    <string name="hint_old_password">当前密码</string>
+    <string name="hint_new_password">新密码（6～20 位）</string>
+    <string name="hint_managed_building">负责楼栋（如 1号楼）</string>
+    <string name="account_list_title">系统账号</string>
+    <string name="account_list_hint">点击账号可调整角色、分配负责楼栋或启停账号。首个注册账号默认为总管理员。</string>
+    <string name="account_edit_title">编辑账号：%1$s</string>
+    <string name="account_enabled">已启用</string>
+    <string name="account_disabled">已禁用</string>
+    <string name="account_enabled_checkbox">启用该账号</string>
+    <string name="account_scope_all">可管理全部楼栋和账号</string>
+    <string name="account_scope_building">负责：%1$s</string>
+    <string name="account_scope_none">尚未分配楼栋</string>
+    <string name="msg_password_changed">密码已修改</string>
+    <string name="msg_account_updated">账号权限已更新</string>
+    <string name="err_old_password_empty">请输入当前密码</string>
+    <string name="err_old_password_wrong">当前密码不正确</string>
+    <string name="err_account_disabled">该账号已被禁用，请联系总管理员</string>
+    <string name="err_account_missing">账号不存在</string>
+    <string name="err_last_admin">系统至少需要保留一个启用的总管理员账号</string>
+    <string name="err_admin_only">仅总管理员可执行此操作</string>
+    <string name="err_no_building_permission">您没有权限操作该楼栋</string>
 </resources>

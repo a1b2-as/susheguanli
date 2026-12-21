@@ -17,6 +17,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.data.entity.DormWithOccupancy;
 import com.ljx.susheguanli.data.entity.Gender;
 
@@ -38,14 +39,17 @@ public class DormListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_dorm_list);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.inflateMenu(R.menu.menu_dorm_list);
-        toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_batch_add) {
-                startActivity(new Intent(this, DormBatchActivity.class));
-                return true;
-            }
-            return false;
-        });
+        SessionManager session = new SessionManager(this);
+        if (session.isAdmin()) {
+            toolbar.inflateMenu(R.menu.menu_dorm_list);
+            toolbar.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == R.id.action_batch_add) {
+                    startActivity(new Intent(this, DormBatchActivity.class));
+                    return true;
+                }
+                return false;
+            });
+        }
 
         chipGroup = findViewById(R.id.building_chips);
         ChipGroup genderChips = findViewById(R.id.gender_chips);
@@ -101,7 +105,9 @@ public class DormListActivity extends AppCompatActivity {
         vacantChip.setChecked(viewModel.onlyVacant());
         vacantChip.setOnCheckedChangeListener((btn, checked) -> viewModel.setOnlyVacant(checked));
 
-        findViewById(R.id.fab_add).setOnClickListener(v ->
+        View fabAdd = findViewById(R.id.fab_add);
+        fabAdd.setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
+        fabAdd.setOnClickListener(v ->
                 startActivity(new Intent(this, DormEditActivity.class)));
     }
 

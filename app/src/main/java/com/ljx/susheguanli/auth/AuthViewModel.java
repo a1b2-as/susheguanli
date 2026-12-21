@@ -62,10 +62,13 @@ public class AuthViewModel extends AndroidViewModel {
         }
         loading.setValue(true);
         AppExecutors.io().execute(() -> {
-            User user = repository.login(username, password);
-            if (user != null) {
-                session.login(user.id, user.username, keepLogin);
+            AuthRepository.LoginResult lr = repository.loginWithStatus(username, password);
+            if (lr.status == AuthRepository.LoginStatus.OK) {
+                User user = lr.user;
+                session.login(user.id, user.username, user.role, user.managedBuilding, keepLogin);
                 result.postValue(new Event<>(new Result(true, R.string.msg_login_ok, user.username)));
+            } else if (lr.status == AuthRepository.LoginStatus.DISABLED) {
+                result.postValue(new Event<>(new Result(false, R.string.err_account_disabled, username)));
             } else {
                 result.postValue(new Event<>(new Result(false, R.string.err_login_failed, username)));
             }

@@ -2,6 +2,7 @@ package com.ljx.susheguanli.home;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.auth.AccountActivity;
 import com.ljx.susheguanli.auth.LoginActivity;
 import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.backup.BackupActivity;
@@ -30,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
         session = new SessionManager(this);
 
         TextView tvWelcome = findViewById(R.id.main_tv);
-        tvWelcome.setText(getString(R.string.main_welcome, session.username()));
+        tvWelcome.setText(getString(R.string.main_welcome_role, session.username(), session.roleDisplay()));
 
         findViewById(R.id.btn_dorms).setOnClickListener(v ->
                 startActivity(new Intent(this, DormListActivity.class)));
@@ -40,9 +42,23 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, StatsActivity.class)));
         findViewById(R.id.btn_records).setOnClickListener(v ->
                 startActivity(new Intent(this, StayRecordListActivity.class)));
-        findViewById(R.id.btn_backup).setOnClickListener(v ->
+        findViewById(R.id.btn_accounts).setOnClickListener(v ->
+                startActivity(new Intent(this, AccountActivity.class)));
+        View btnBackup = findViewById(R.id.btn_backup);
+        btnBackup.setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
+        btnBackup.setOnClickListener(v ->
                 startActivity(new Intent(this, BackupActivity.class)));
         findViewById(R.id.btn_back).setOnClickListener(v -> confirmLogout());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (session != null) {
+            ((TextView) findViewById(R.id.main_tv)).setText(
+                    getString(R.string.main_welcome_role, session.username(), session.roleDisplay()));
+            findViewById(R.id.btn_backup).setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void confirmLogout() {
