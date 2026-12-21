@@ -32,6 +32,16 @@ public interface StudentDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long insertIgnore(Student student);
 
+    /** 备份恢复用：保留原 id 批量写入 */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertAllRaw(List<Student> students);
+
+    @Query("DELETE FROM students")
+    void deleteAll();
+
+    @Query("SELECT COUNT(*) FROM students")
+    LiveData<Integer> observeCount();
+
     /** 学号重复，或床位已被占用时抛出 SQLiteConstraintException */
     @Update
     int update(Student student);
@@ -47,6 +57,10 @@ public interface StudentDao {
 
     @Query("SELECT * FROM students WHERE status = 'ACTIVE' ORDER BY studentNo")
     List<Student> getAll();
+
+    /** 备份用：包含在校和已归档的全部学生 */
+    @Query("SELECT * FROM students ORDER BY id")
+    List<Student> getAllIncludingArchived();
 
     @Query("SELECT * FROM students WHERE dormId = :dormId ORDER BY bedNo")
     LiveData<List<Student>> observeByDorm(long dormId);

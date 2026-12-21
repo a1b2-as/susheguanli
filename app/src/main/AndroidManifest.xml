@@ -39,6 +39,7 @@
         <activity android:name=".student.AssignBedActivity" />
         <activity android:name=".stats.StatsActivity" />
         <activity android:name=".record.StayRecordListActivity" />
+        <activity android:name=".backup.BackupActivity" />
     </application>
 
 </manifest>

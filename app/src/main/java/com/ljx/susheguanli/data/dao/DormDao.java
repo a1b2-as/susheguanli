@@ -23,6 +23,16 @@ public interface DormDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long[] insertAll(List<Dorm> dorms);
 
+    /** 备份恢复用：保留原 id 批量写入 */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertAllRaw(List<Dorm> dorms);
+
+    @Query("DELETE FROM dorms")
+    void deleteAll();
+
+    @Query("SELECT COUNT(*) FROM dorms")
+    LiveData<Integer> observeCount();
+
     @Update
     int update(Dorm dorm);
 
