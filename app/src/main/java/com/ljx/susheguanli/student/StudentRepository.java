@@ -7,11 +7,14 @@ import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.data.AppDatabase;
 import com.ljx.susheguanli.data.dao.DormDao;
+import com.ljx.susheguanli.data.dao.StayRecordDao;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.entity.Dorm;
 import com.ljx.susheguanli.data.entity.DormWithOccupancy;
+import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 
@@ -57,16 +60,36 @@ public class StudentRepository {
     private final AppDatabase db;
     private final StudentDao studentDao;
     private final DormDao dormDao;
+    private final StayRecordDao stayRecordDao;
+    private final String operator;
 
     public StudentRepository(Context context) {
-        this(AppDatabase.get(context));
+        this(AppDatabase.get(context), new SessionManager(context).username());
     }
 
     /** 测试时传入内存数据库 */
     public StudentRepository(AppDatabase db) {
+        this(db, "test");
+    }
+
+    public StudentRepository(AppDatabase db, String operator) {
         this.db = db;
         studentDao = db.studentDao();
         dormDao = db.dormDao();
+        stayRecordDao = db.stayRecordDao();
+        this.operator = operator == null ? "" : operator;
+    }
+
+    public LiveData<List<StayRecord>> observeStayRecords(long studentId) {
+        return stayRecordDao.observeByStudent(studentId);
+    }
+
+    private String dormNameOf(Long dormId) {
+        if (dormId == null) {
+            return null;
+        }
+        Dorm dorm = dormDao.getById(dormId);
+        return dorm == null ? null : dorm.displayName();
     }
 
     public LiveData<List<StudentWithDorm>> observeList(int status, String gender, String keyword) {
@@ -153,6 +176,9 @@ public class StudentRepository {
             if (result != BedAssignment.Result.OK) {
                 return result;
             }
+            boolean wasCheckedIn = student.isCheckedIn();
+            String fromDorm = dormNameOf(student.dormId);
+            Integer fromBed = student.bedNo;
             student.dormId = dormId;
             student.bedNo = bedNo;
             student.checkInDate = date;
@@ -161,22 +187,35 @@ public class StudentRepository {
             } catch (SQLiteConstraintException e) {
                 return BedAssignment.Result.BED_TAKEN;
             }
+            stayRecordDao.insert(StayRecord.of(
+                    student,
+                    wasCheckedIn ? StayRecord.ACTION_MOVE : StayRecord.ACTION_CHECK_IN,
+                    fromDorm, fromBed,
+                    dorm.displayName(), bedNo,
+                    operator, null));
             return BedAssignment.Result.OK;
         });
     }
 
-    /** 退宿：清空宿舍、床位和入住日期 */
+    /** 退宿：清空宿舍、床位和入住日期，并记录退宿流水 */
     @WorkerThread
     public boolean checkOut(long studentId) {
-        Student student = studentDao.getById(studentId);
-        if (student == null || !student.isCheckedIn()) {
-            return false;
-        }
-        student.dormId = null;
-        student.bedNo = null;
-        student.checkInDate = null;
-        studentDao.update(student);
-        return true;
+        return db.runInTransaction(() -> {
+            Student student = studentDao.getById(studentId);
+            if (student == null || !student.isCheckedIn()) {
+                return false;
+            }
+            String fromDorm = dormNameOf(student.dormId);
+            Integer fromBed = student.bedNo;
+            student.dormId = null;
+            student.bedNo = null;
+            student.checkInDate = null;
+            studentDao.update(student);
+            stayRecordDao.insert(StayRecord.of(
+                    student, StayRecord.ACTION_CHECK_OUT,
+                    fromDorm, fromBed, null, null, operator, null));
+            return true;
+        });
     }
 
     /** 批量导入学生，单个事务内写入；学号已存在的行自动跳过并记录明细 */
@@ -224,28 +263,50 @@ public class StudentRepository {
                 student.bedNo = a.bedNo;
                 student.checkInDate = date;
                 studentDao.update(student);
+                stayRecordDao.insert(StayRecord.of(
+                        student, StayRecord.ACTION_AUTO_ASSIGN,
+                        null, null, a.dormName, a.bedNo, operator, null));
                 count++;
             }
             return new AutoAssignResult(count, plan.maleShortage, plan.femaleShortage);
         });
     }
 
-    /** 批量退宿，单个事务内执行 */
+    /** 批量退宿，单个事务内执行并写入变动流水 */
     @WorkerThread
     public int checkOutBatch(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        return db.runInTransaction(() -> studentDao.checkOutByIds(ids));
+        return db.runInTransaction(() -> {
+            List<Student> targets = studentDao.getByIds(ids);
+            int count = studentDao.checkOutByIds(ids);
+            for (Student s : targets) {
+                if (s.isCheckedIn()) {
+                    stayRecordDao.insert(StayRecord.of(
+                            s, StayRecord.ACTION_CHECK_OUT,
+                            dormNameOf(s.dormId), s.bedNo, null, null, operator, "批量退宿"));
+                }
+            }
+            return count;
+        });
     }
 
-    /** 批量删除，单个事务内执行 */
+    /** 批量删除，单个事务内执行并写入变动流水 */
     @WorkerThread
     public int deleteBatch(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        return db.runInTransaction(() -> studentDao.deleteByIds(ids));
+        return db.runInTransaction(() -> {
+            List<Student> targets = studentDao.getByIds(ids);
+            for (Student s : targets) {
+                stayRecordDao.insert(StayRecord.of(
+                        s, StayRecord.ACTION_DELETE,
+                        dormNameOf(s.dormId), s.bedNo, null, null, operator, "批量删除"));
+            }
+            return studentDao.deleteByIds(ids);
+        });
     }
 
     @WorkerThread
@@ -278,6 +339,8 @@ public class StudentRepository {
             Integer aBed = a.bedNo;
             Long bDorm = b.dormId;
             Integer bBed = b.bedNo;
+            String aDormName = dormNameOf(aDorm);
+            String bDormName = dormNameOf(bDorm);
 
             a.dormId = null;
             a.bedNo = null;
@@ -291,15 +354,27 @@ public class StudentRepository {
             a.bedNo = bBed;
             studentDao.update(a);
 
+            stayRecordDao.insert(StayRecord.of(
+                    a, StayRecord.ACTION_SWAP,
+                    aDormName, aBed, bDormName, bBed, operator, "与 " + b.name + " 互换"));
+            stayRecordDao.insert(StayRecord.of(
+                    b, StayRecord.ACTION_SWAP,
+                    bDormName, bBed, aDormName, aBed, operator, "与 " + a.name + " 互换"));
+
             return SwapResult.OK;
         });
     }
 
     @WorkerThread
     public void delete(long studentId) {
-        Student student = studentDao.getById(studentId);
-        if (student != null) {
-            studentDao.delete(student);
-        }
+        db.runInTransaction(() -> {
+            Student student = studentDao.getById(studentId);
+            if (student != null) {
+                stayRecordDao.insert(StayRecord.of(
+                        student, StayRecord.ACTION_DELETE,
+                        dormNameOf(student.dormId), student.bedNo, null, null, operator, null));
+                studentDao.delete(student);
+            }
+        });
     }
 }

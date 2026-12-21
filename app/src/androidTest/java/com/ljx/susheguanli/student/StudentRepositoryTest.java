@@ -297,4 +297,22 @@ public class StudentRepositoryTest {
         assertEquals(1, value(repo.observeList(StudentDao.STATUS_ALL, null, "")).size());
         assertEquals("丙", repo.getStudent(c).name);
     }
+
+    @Test
+    public void stayRecords_auditEveryMovement() {
+        long a = newStudent("20260001", "甲", Gender.MALE);
+        long b = newStudent("20260002", "乙", Gender.MALE);
+        long maleDorm2 = db.dormDao().insert(dorm("1号楼", "102", Gender.MALE, 2));
+
+        repo.assign(a, maleDorm, 1, "2026-09-01");
+        repo.assign(b, maleDorm2, 1, "2026-09-01");
+        repo.swapBeds(a, b);
+        repo.checkOut(a);
+        repo.delete(b);
+
+        // 甲：入住 + 互换 + 退宿 = 3 条；乙：入住 + 互换 + 删除 = 3 条
+        assertEquals(6, db.stayRecordDao().getAll().size());
+        assertEquals(3, value(repo.observeStayRecords(a)).size());
+        assertEquals(3, value(repo.observeStayRecords(b)).size());
+    }
 }

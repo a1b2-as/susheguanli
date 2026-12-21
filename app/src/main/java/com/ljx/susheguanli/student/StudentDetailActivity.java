@@ -10,6 +10,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -18,6 +20,7 @@ import com.ljx.susheguanli.data.entity.Gender;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 import com.ljx.susheguanli.dorm.DormDetailActivity;
+import com.ljx.susheguanli.record.StayRecordAdapter;
 
 import java.util.List;
 
@@ -69,8 +72,18 @@ public class StudentDetailActivity extends AppCompatActivity {
             }
         });
 
+        RecyclerView recordList = findViewById(R.id.record_list);
+        TextView recordEmpty = findViewById(R.id.record_empty);
+        StayRecordAdapter recordAdapter = new StayRecordAdapter(false);
+        recordList.setLayoutManager(new LinearLayoutManager(this));
+        recordList.setAdapter(recordAdapter);
+
         viewModel = new ViewModelProvider(this).get(StudentDetailViewModel.class);
         viewModel.init(studentId);
+        viewModel.stayRecords().observe(this, records -> {
+            recordAdapter.submitList(records);
+            recordEmpty.setVisibility(records.isEmpty() ? View.VISIBLE : View.GONE);
+        });
         viewModel.student().observe(this, s -> {
             if (s == null) {
                 if (!deleting) {

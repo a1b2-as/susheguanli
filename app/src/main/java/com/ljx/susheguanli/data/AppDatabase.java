@@ -2,22 +2,49 @@ package com.ljx.susheguanli.data;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.ljx.susheguanli.data.dao.DormDao;
 import com.ljx.susheguanli.data.dao.StatsDao;
+import com.ljx.susheguanli.data.dao.StayRecordDao;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.dao.UserDao;
 import com.ljx.susheguanli.data.entity.Dorm;
+import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.User;
 
-@Database(entities = {User.class, Dorm.class, Student.class}, version = 1)
+@Database(entities = {User.class, Dorm.class, Student.class, StayRecord.class}, version = 2)
 public abstract class AppDatabase extends RoomDatabase {
     private static final String DB_NAME = "susheguanli.db";
     private static volatile AppDatabase instance;
+
+    /** 版本 1 → 2：新增住宿变动流水表 */
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `stay_records` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`studentId` INTEGER NOT NULL, "
+                    + "`studentNo` TEXT NOT NULL, "
+                    + "`studentName` TEXT NOT NULL, "
+                    + "`action` TEXT NOT NULL, "
+                    + "`fromDorm` TEXT, "
+                    + "`fromBedNo` INTEGER, "
+                    + "`toDorm` TEXT, "
+                    + "`toBedNo` INTEGER, "
+                    + "`operator` TEXT NOT NULL, "
+                    + "`timestamp` INTEGER NOT NULL, "
+                    + "`note` TEXT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_stay_records_studentId` ON `stay_records` (`studentId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_stay_records_timestamp` ON `stay_records` (`timestamp`)");
+        }
+    };
 
     public abstract UserDao userDao();
 
@@ -27,11 +54,14 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract StatsDao statsDao();
 
+    public abstract StayRecordDao stayRecordDao();
+
     public static AppDatabase get(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, DB_NAME)
+                            .addMigrations(MIGRATION_1_2)
                             .build();
                 }
             }

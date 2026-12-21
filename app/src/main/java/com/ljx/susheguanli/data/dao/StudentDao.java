@@ -40,6 +40,9 @@ public interface StudentDao {
     @Query("SELECT * FROM students WHERE id = :id")
     Student getById(long id);
 
+    @Query("SELECT * FROM students WHERE id IN (:ids)")
+    List<Student> getByIds(List<Long> ids);
+
     @Query("SELECT * FROM students ORDER BY studentNo")
     List<Student> getAll();
 

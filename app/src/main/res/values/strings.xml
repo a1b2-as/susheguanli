@@ -34,6 +34,7 @@
     <string name="menu_dorms">宿舍管理</string>
     <string name="menu_students">学生管理</string>
     <string name="menu_stats">统计</string>
+    <string name="menu_records">变动记录</string>
     <string name="logout">退出登录</string>
     <string name="logout_title">退出登录</string>
     <string name="logout_confirm">退出</string>
@@ -260,4 +261,22 @@
     <string name="msg_export_empty">当前没有已入住学生可导出</string>
     <string name="msg_export_ok">已导出 %1$d 条入住记录</string>
     <string name="err_export_failed">导出失败，请重试</string>
+
+    <!-- 住宿变动记录 -->
+    <string name="record_list_title">变动记录</string>
+    <string name="record_search_hint">搜索姓名、学号、楼栋或操作人</string>
+    <string name="record_summary">共 %1$d 条变动记录</string>
+    <string name="record_empty">还没有住宿变动记录</string>
+    <string name="record_empty_filtered">没有符合条件的变动记录</string>
+    <string name="record_history_title">住宿变动历史</string>
+    <string name="record_history_empty">暂无变动记录</string>
+    <string name="record_student_title">%1$s（%2$s）</string>
+    <string name="record_operator">操作人：%1$s</string>
+    <string name="record_operator_note">操作人：%1$s · %2$s</string>
+    <string name="record_action_check_in">入住</string>
+    <string name="record_action_move">调宿</string>
+    <string name="record_action_auto_assign">自动分配</string>
+    <string name="record_action_swap">互换床位</string>
+    <string name="record_action_check_out">退宿</string>
+    <string name="record_action_delete">删除</string>
 </resources>

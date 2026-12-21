@@ -38,6 +38,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".student.AssignBedActivity" />
         <activity android:name=".stats.StatsActivity" />
+        <activity android:name=".record.StayRecordListActivity" />
     </application>
 
 </manifest>

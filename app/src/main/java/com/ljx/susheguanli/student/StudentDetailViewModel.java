@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.common.AppExecutors;
 import com.ljx.susheguanli.common.Event;
+import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.StudentWithDorm;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class StudentDetailViewModel extends AndroidViewModel {
     private final MutableLiveData<Event<Boolean>> deleted = new MutableLiveData<>();
     private final MutableLiveData<Event<List<StudentWithDorm>>> swapCandidates = new MutableLiveData<>();
     private LiveData<StudentWithDorm> student;
+    private LiveData<List<StayRecord>> stayRecords;
     private long studentId;
 
     public StudentDetailViewModel(@NonNull Application application) {
@@ -35,12 +37,17 @@ public class StudentDetailViewModel extends AndroidViewModel {
         if (student == null) {
             this.studentId = studentId;
             student = repository.observeStudent(studentId);
+            stayRecords = repository.observeStayRecords(studentId);
         }
     }
 
     /** 学生被删除后值为 null */
     public LiveData<StudentWithDorm> student() {
         return student;
+    }
+
+    public LiveData<List<StayRecord>> stayRecords() {
+        return stayRecords;
     }
 
     public LiveData<Event<Integer>> message() {

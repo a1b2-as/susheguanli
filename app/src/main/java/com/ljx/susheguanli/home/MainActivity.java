@@ -12,6 +12,7 @@ import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.auth.LoginActivity;
 import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.dorm.DormListActivity;
+import com.ljx.susheguanli.record.StayRecordListActivity;
 import com.ljx.susheguanli.stats.StatsActivity;
 import com.ljx.susheguanli.student.StudentListActivity;
 
@@ -36,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, StudentListActivity.class)));
         findViewById(R.id.btn_stats).setOnClickListener(v ->
                 startActivity(new Intent(this, StatsActivity.class)));
+        findViewById(R.id.btn_records).setOnClickListener(v ->
+                startActivity(new Intent(this, StayRecordListActivity.class)));
         findViewById(R.id.btn_back).setOnClickListener(v -> confirmLogout());
     }
 
