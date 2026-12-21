@@ -57,6 +57,12 @@ public class StatsActivity extends AppCompatActivity {
 
         StatsViewModel viewModel = new ViewModelProvider(this).get(StatsViewModel.class);
         viewModel.summary().observe(this, this::show);
+        TextView repairSummary = findViewById(R.id.repair_summary);
+        viewModel.openRepairCount().observe(this, count -> {
+            int n = count == null ? 0 : count;
+            repairSummary.setText(getString(R.string.stats_open_repairs, n));
+            repairSummary.setTextColor(getColor(n > 0 ? R.color.colorAccent : R.color.text_secondary));
+        });
         viewModel.exportPayload().observe(this, event -> {
             StatsViewModel.ExportPayload payload = event.getContentIfNotHandled();
             if (payload == null) {

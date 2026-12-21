@@ -34,6 +34,7 @@ public class StatsViewModel extends AndroidViewModel {
     }
 
     private final StudentDao studentDao;
+    private final LiveData<Integer> openRepairCount;
     private final MediatorLiveData<StatsSummary> summary = new MediatorLiveData<>();
     private final MutableLiveData<Event<ExportPayload>> exportPayload = new MutableLiveData<>();
     private List<BedStats> byBuilding;
@@ -46,6 +47,7 @@ public class StatsViewModel extends AndroidViewModel {
         AppDatabase db = AppDatabase.get(application);
         StatsDao dao = db.statsDao();
         studentDao = db.studentDao();
+        openRepairCount = db.repairTicketDao().observeOpenCount();
         summary.addSource(dao.byBuilding(), v -> {
             byBuilding = v;
             combine();
@@ -66,6 +68,10 @@ public class StatsViewModel extends AndroidViewModel {
 
     public LiveData<StatsSummary> summary() {
         return summary;
+    }
+
+    public LiveData<Integer> openRepairCount() {
+        return openRepairCount;
     }
 
     public LiveData<Event<ExportPayload>> exportPayload() {

@@ -34,6 +34,7 @@
     <string name="main_welcome_role">学生宿舍管理\n欢迎您，%1$s\n（%2$s）</string>
     <string name="menu_dorms">宿舍管理</string>
     <string name="menu_students">学生管理</string>
+    <string name="menu_repairs">报修工单</string>
     <string name="menu_stats">统计</string>
     <string name="menu_records">变动记录</string>
     <string name="menu_accounts">账号管理</string>
@@ -358,4 +359,39 @@
     <string name="err_last_admin">系统至少需要保留一个启用的总管理员账号</string>
     <string name="err_admin_only">仅总管理员可执行此操作</string>
     <string name="err_no_building_permission">您没有权限操作该楼栋</string>
+
+    <!-- 报修工单 -->
+    <string name="repair_list_title">报修工单</string>
+    <string name="repair_search_hint">搜索宿舍、类别、描述或报修人</string>
+    <string name="repair_summary">共 %1$d 单，待处理 %2$d 单</string>
+    <string name="repair_empty">还没有报修工单，点右下角的 + 登记</string>
+    <string name="repair_empty_filtered">没有符合条件的工单</string>
+    <string name="repair_add_title">登记报修</string>
+    <string name="repair_item_title">%1$s · %2$s</string>
+    <string name="repair_priority_urgent">紧急</string>
+    <string name="repair_status_pending">待受理</string>
+    <string name="repair_status_in_progress">处理中</string>
+    <string name="repair_status_completed">已完工</string>
+    <string name="repair_status_closed">已关闭</string>
+    <string name="repair_label_dorm">报修宿舍</string>
+    <string name="repair_label_category">故障类别</string>
+    <string name="repair_mark_urgent">标记为紧急报修</string>
+    <string name="repair_hint_desc">问题描述（必填）</string>
+    <string name="repair_hint_reporter">报修人（选填）</string>
+    <string name="repair_hint_phone">联系电话（选填）</string>
+    <string name="repair_handle_title">%1$s（当前：%2$s）</string>
+    <string name="repair_action_start">开始处理</string>
+    <string name="repair_action_complete">标记已完工</string>
+    <string name="repair_action_close">关闭工单</string>
+    <string name="repair_action_reopen">退回处理</string>
+    <string name="repair_handle_note_hint">处理备注（选填）</string>
+    <string name="repair_handle_note_prefix">处理备注：%1$s</string>
+    <string name="repair_already_closed">该工单已关闭</string>
+    <string name="msg_repair_created">已提交报修工单</string>
+    <string name="msg_repair_updated">工单状态已更新</string>
+    <string name="err_repair_desc_empty">请填写故障问题描述</string>
+    <string name="err_repair_no_dorms">还没有宿舍，请先添加宿舍</string>
+    <string name="err_repair_missing">工单不存在</string>
+    <string name="err_repair_transition">不支持该状态流转</string>
+    <string name="stats_open_repairs">待处理报修工单：%1$d 单</string>
 </resources>

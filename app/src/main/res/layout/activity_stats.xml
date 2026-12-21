@@ -103,6 +103,15 @@
                         android:visibility="gone"
                         tools:text="男生还有 5 人未分配，但男寝只剩 2 个空床，差 3 个床位"
                         tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/repair_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        tools:text="待处理报修工单：2 单" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

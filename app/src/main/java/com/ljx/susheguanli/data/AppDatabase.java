@@ -10,16 +10,18 @@ import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.ljx.susheguanli.data.dao.DormDao;
+import com.ljx.susheguanli.data.dao.RepairTicketDao;
 import com.ljx.susheguanli.data.dao.StatsDao;
 import com.ljx.susheguanli.data.dao.StayRecordDao;
 import com.ljx.susheguanli.data.dao.StudentDao;
 import com.ljx.susheguanli.data.dao.UserDao;
 import com.ljx.susheguanli.data.entity.Dorm;
+import com.ljx.susheguanli.data.entity.RepairTicket;
 import com.ljx.susheguanli.data.entity.StayRecord;
 import com.ljx.susheguanli.data.entity.Student;
 import com.ljx.susheguanli.data.entity.User;
 
-@Database(entities = {User.class, Dorm.class, Student.class, StayRecord.class}, version = 4)
+@Database(entities = {User.class, Dorm.class, Student.class, StayRecord.class, RepairTicket.class}, version = 5)
 public abstract class AppDatabase extends RoomDatabase {
     private static final String DB_NAME = "susheguanli.db";
     private static volatile AppDatabase instance;
@@ -68,6 +70,31 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** 版本 4 → 5：新增报修工单表 */
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `repair_tickets` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`dormId` INTEGER NOT NULL, "
+                    + "`building` TEXT NOT NULL, "
+                    + "`dormName` TEXT NOT NULL, "
+                    + "`category` TEXT NOT NULL, "
+                    + "`priority` TEXT NOT NULL, "
+                    + "`description` TEXT NOT NULL, "
+                    + "`reporter` TEXT, "
+                    + "`phone` TEXT, "
+                    + "`status` TEXT NOT NULL, "
+                    + "`handler` TEXT, "
+                    + "`handleNote` TEXT, "
+                    + "`createdAt` INTEGER NOT NULL, "
+                    + "`finishedAt` INTEGER)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_repair_tickets_dormId` ON `repair_tickets` (`dormId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_repair_tickets_status` ON `repair_tickets` (`status`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_repair_tickets_createdAt` ON `repair_tickets` (`createdAt`)");
+        }
+    };
+
     public abstract UserDao userDao();
 
     public abstract DormDao dormDao();
@@ -78,12 +105,14 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract StayRecordDao stayRecordDao();
 
+    public abstract RepairTicketDao repairTicketDao();
+
     public static AppDatabase get(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, DB_NAME)
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                             .build();
                 }
             }

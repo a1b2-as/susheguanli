@@ -16,6 +16,7 @@ import com.ljx.susheguanli.auth.SessionManager;
 import com.ljx.susheguanli.backup.BackupActivity;
 import com.ljx.susheguanli.dorm.DormListActivity;
 import com.ljx.susheguanli.record.StayRecordListActivity;
+import com.ljx.susheguanli.repair.RepairListActivity;
 import com.ljx.susheguanli.stats.StatsActivity;
 import com.ljx.susheguanli.student.StudentListActivity;
 
@@ -38,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, DormListActivity.class)));
         findViewById(R.id.btn_students).setOnClickListener(v ->
                 startActivity(new Intent(this, StudentListActivity.class)));
+        findViewById(R.id.btn_repairs).setOnClickListener(v ->
+                startActivity(new Intent(this, RepairListActivity.class)));
         findViewById(R.id.btn_stats).setOnClickListener(v ->
                 startActivity(new Intent(this, StatsActivity.class)));
         findViewById(R.id.btn_records).setOnClickListener(v ->
