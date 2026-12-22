@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -40,16 +41,6 @@ public class DormListActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         SessionManager session = new SessionManager(this);
-        if (session.isAdmin()) {
-            toolbar.inflateMenu(R.menu.menu_dorm_list);
-            toolbar.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == R.id.action_batch_add) {
-                    startActivity(new Intent(this, DormBatchActivity.class));
-                    return true;
-                }
-                return false;
-            });
-        }
 
         chipGroup = findViewById(R.id.building_chips);
         ChipGroup genderChips = findViewById(R.id.gender_chips);
@@ -107,8 +98,28 @@ public class DormListActivity extends AppCompatActivity {
 
         View fabAdd = findViewById(R.id.fab_add);
         fabAdd.setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
-        fabAdd.setOnClickListener(v ->
-                startActivity(new Intent(this, DormEditActivity.class)));
+        fabAdd.setOnClickListener(v -> showAddOptions());
+    }
+
+    private void showAddOptions() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.dialog_add_options, null);
+        ((TextView) sheet.findViewById(R.id.sheet_title)).setText(R.string.dorm_add_sheet_title);
+        ((TextView) sheet.findViewById(R.id.option_single_title)).setText(R.string.dorm_add_single);
+        ((TextView) sheet.findViewById(R.id.option_single_desc)).setText(R.string.dorm_add_single_desc);
+        ((TextView) sheet.findViewById(R.id.option_batch_title)).setText(R.string.dorm_batch_title);
+        ((TextView) sheet.findViewById(R.id.option_batch_desc)).setText(R.string.dorm_batch_desc);
+
+        sheet.findViewById(R.id.option_single).setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, DormEditActivity.class));
+        });
+        sheet.findViewById(R.id.option_batch).setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, DormBatchActivity.class));
+        });
+        dialog.setContentView(sheet);
+        dialog.show();
     }
 
     /** 楼栋筛选标签：“全部” + 每栋楼一个 */

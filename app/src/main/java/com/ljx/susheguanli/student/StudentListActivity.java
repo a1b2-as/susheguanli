@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -72,10 +73,7 @@ public class StudentListActivity extends AppCompatActivity {
         });
         toolbar.inflateMenu(R.menu.menu_student_list);
         toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_import) {
-                startActivity(new Intent(this, StudentImportActivity.class));
-                return true;
-            } else if (item.getItemId() == R.id.action_auto_assign) {
+            if (item.getItemId() == R.id.action_auto_assign) {
                 viewModel.requestAutoAssignPreview();
                 return true;
             } else if (item.getItemId() == R.id.action_multi_select) {
@@ -209,12 +207,32 @@ public class StudentListActivity extends AppCompatActivity {
             }
         });
 
-        fabAdd.setOnClickListener(v ->
-                startActivity(new Intent(this, StudentEditActivity.class)));
+        fabAdd.setOnClickListener(v -> showAddOptions());
         findViewById(R.id.btn_batch_select_all).setOnClickListener(v -> adapter.selectAllCurrent());
         findViewById(R.id.btn_batch_check_out).setOnClickListener(v -> confirmBatchCheckOut());
         findViewById(R.id.btn_batch_archive).setOnClickListener(v -> confirmBatchArchive());
         findViewById(R.id.btn_batch_delete).setOnClickListener(v -> confirmBatchDelete());
+    }
+
+    private void showAddOptions() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.dialog_add_options, null);
+        ((TextView) sheet.findViewById(R.id.sheet_title)).setText(R.string.student_add_sheet_title);
+        ((TextView) sheet.findViewById(R.id.option_single_title)).setText(R.string.student_add_single);
+        ((TextView) sheet.findViewById(R.id.option_single_desc)).setText(R.string.student_add_single_desc);
+        ((TextView) sheet.findViewById(R.id.option_batch_title)).setText(R.string.student_import_title);
+        ((TextView) sheet.findViewById(R.id.option_batch_desc)).setText(R.string.student_import_desc);
+
+        sheet.findViewById(R.id.option_single).setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, StudentEditActivity.class));
+        });
+        sheet.findViewById(R.id.option_batch).setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, StudentImportActivity.class));
+        });
+        dialog.setContentView(sheet);
+        dialog.show();
     }
 
     private void enterSelectionMode() {

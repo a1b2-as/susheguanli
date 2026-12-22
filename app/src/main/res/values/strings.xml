@@ -110,7 +110,11 @@
     <string name="err_gender_locked">宿舍里有学生时不能更改男女寝</string>
     <string name="err_dorm_missing">宿舍不存在，可能已被删除</string>
     <string name="dorm_batch_add">批量生成</string>
+    <string name="dorm_add_sheet_title">添加宿舍</string>
+    <string name="dorm_add_single">新增单间宿舍</string>
+    <string name="dorm_add_single_desc">手动填写楼栋、房间号、床位与类型</string>
     <string name="dorm_batch_title">批量生成宿舍</string>
+    <string name="dorm_batch_desc">按楼层与每层房间数一键批量创建</string>
     <string name="dorm_batch_action">开始生成</string>
     <string name="hint_start_floor">起始楼层</string>
     <string name="hint_end_floor">结束楼层</string>
@@ -199,7 +203,11 @@
 
     <!-- 批量导入学生 -->
     <string name="student_import_menu">批量导入</string>
+    <string name="student_add_sheet_title">添加学生</string>
+    <string name="student_add_single">新增单个学生</string>
+    <string name="student_add_single_desc">手动录入学生学号、姓名与学籍信息</string>
     <string name="student_import_title">批量导入学生</string>
+    <string name="student_import_desc">支持选择 CSV 文件或粘贴多行文本</string>
     <string name="student_import_format_title">格式说明</string>
     <string name="student_import_format_hint">每行一名学生：学号,姓名,性别,班级,手机号。\n性别支持 男/女 或 M/F；班级、手机号可留空；自动忽略空行与表头。</string>
     <string name="student_import_pick_csv">选择 CSV 文件</string>
