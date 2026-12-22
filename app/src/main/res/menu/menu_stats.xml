@@ -4,5 +4,5 @@
     <item
         android:id="@+id/action_export_csv"
         android:title="@string/action_export_csv"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="never" />
 </menu>

@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 主色沿用登录按钮的绿色 -->
-    <color name="colorPrimary">#56AB91</color>
-    <color name="colorPrimaryDark">#3E8A72</color>
-    <color name="colorAccent">#E8A13A</color>
+    <!-- 参考 vps-traffic 设计语言：柔和浅灰画布 + 极细描边白卡片 + 现代蓝主色 -->
+    <color name="colorPrimary">#2563EB</color>
+    <color name="colorPrimaryDark">#1D4ED8</color>
+    <color name="colorAccent">#D97706</color>
 
-    <color name="page_bg">#F4F7F6</color>
-    <color name="text_primary">#212121</color>
-    <color name="text_secondary">#757575</color>
-    <color name="tag_male">#3F7FBF</color>
-    <color name="tag_female">#D8607F</color>
-    <color name="status_full">#C62828</color>
-    <color name="status_vacant">#2E7D32</color>
-    <color name="divider">#E0E0E0</color>
+    <color name="page_bg">#F4F5F7</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="track_bg">#ECEEF1</color>
+    <color name="text_primary">#1D2129</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="tag_male">#2563EB</color>
+    <color name="tag_female">#BE185D</color>
+    <color name="status_full">#DC2626</color>
+    <color name="status_vacant">#16A34A</color>
+    <color name="divider">#E5E7EB</color>
 </resources>

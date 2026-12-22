@@ -8,7 +8,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.ljx.susheguanli.R;
 import com.ljx.susheguanli.auth.AccountActivity;
 import com.ljx.susheguanli.auth.LoginActivity;
@@ -19,10 +21,12 @@ import com.ljx.susheguanli.inspection.InspectionListActivity;
 import com.ljx.susheguanli.record.StayRecordListActivity;
 import com.ljx.susheguanli.repair.RepairListActivity;
 import com.ljx.susheguanli.stats.StatsActivity;
+import com.ljx.susheguanli.stats.StatsSummary;
+import com.ljx.susheguanli.stats.StatsViewModel;
 import com.ljx.susheguanli.student.StudentListActivity;
 
 /**
- * 主菜单：宿舍管理、学生管理、统计、退出登录。
+ * 首页仪表盘：实时概览卡片（入住率、床位、待分配、待处理报修）+ 2 列模块化功能卡片。
  */
 public class MainActivity extends AppCompatActivity {
     private SessionManager session;
@@ -33,9 +37,19 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         session = new SessionManager(this);
 
-        TextView tvWelcome = findViewById(R.id.main_tv);
-        tvWelcome.setText(getString(R.string.main_welcome_role, session.username(), session.roleDisplay()));
+        updateHeader();
 
+        StatsViewModel statsVm = new ViewModelProvider(this).get(StatsViewModel.class);
+        statsVm.summary().observe(this, this::bindOverview);
+        TextView overviewRepairs = findViewById(R.id.overview_repairs);
+        statsVm.openRepairCount().observe(this, count -> {
+            int n = count == null ? 0 : count;
+            overviewRepairs.setText(String.valueOf(n));
+            overviewRepairs.setTextColor(getColor(n > 0 ? R.color.status_full : R.color.text_primary));
+        });
+
+        findViewById(R.id.card_overview).setOnClickListener(v ->
+                startActivity(new Intent(this, StatsActivity.class)));
         findViewById(R.id.btn_dorms).setOnClickListener(v ->
                 startActivity(new Intent(this, DormListActivity.class)));
         findViewById(R.id.btn_students).setOnClickListener(v ->
@@ -50,9 +64,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, StayRecordListActivity.class)));
         findViewById(R.id.btn_accounts).setOnClickListener(v ->
                 startActivity(new Intent(this, AccountActivity.class)));
-        View btnBackup = findViewById(R.id.btn_backup);
-        btnBackup.setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
-        btnBackup.setOnClickListener(v ->
+        findViewById(R.id.btn_backup).setOnClickListener(v ->
                 startActivity(new Intent(this, BackupActivity.class)));
         findViewById(R.id.btn_back).setOnClickListener(v -> confirmLogout());
     }
@@ -61,10 +73,25 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (session != null) {
-            ((TextView) findViewById(R.id.main_tv)).setText(
-                    getString(R.string.main_welcome_role, session.username(), session.roleDisplay()));
-            findViewById(R.id.btn_backup).setVisibility(session.isAdmin() ? View.VISIBLE : View.GONE);
+            updateHeader();
         }
+    }
+
+    private void updateHeader() {
+        ((TextView) findViewById(R.id.main_tv)).setText(
+                getString(R.string.home_user_subtitle, session.username(), session.roleDisplay()));
+        findViewById(R.id.btn_backup).setVisibility(session.isAdmin() ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    private void bindOverview(StatsSummary s) {
+        int pct = s.total.occupancyPercent();
+        ((TextView) findViewById(R.id.overview_rate)).setText(getString(R.string.percent, pct));
+        ((LinearProgressIndicator) findViewById(R.id.overview_progress)).setProgress(pct);
+        ((TextView) findViewById(R.id.overview_beds)).setText(String.valueOf(s.total.beds));
+        ((TextView) findViewById(R.id.overview_vacant)).setText(String.valueOf(s.total.vacant()));
+        ((TextView) findViewById(R.id.overview_unassigned)).setText(String.valueOf(s.unassigned()));
+        ((TextView) findViewById(R.id.overview_sub)).setText(
+                getString(R.string.home_overview_sub, s.total.dormCount, s.students));
     }
 
     private void confirmLogout() {

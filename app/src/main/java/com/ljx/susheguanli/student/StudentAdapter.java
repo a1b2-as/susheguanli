@@ -152,8 +152,9 @@ public class StudentAdapter extends ListAdapter<StudentWithDorm, StudentAdapter.
         boolean selected = selectionMode && selectedIds.contains(s.id);
         holder.checkbox.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
         holder.checkbox.setChecked(selected);
-        holder.card.setStrokeColor(ContextCompat.getColor(context, R.color.colorPrimary));
-        holder.card.setStrokeWidth(selected ? Math.round(context.getResources().getDisplayMetrics().density * 1.5f) : 0);
+        float d = context.getResources().getDisplayMetrics().density;
+        holder.card.setStrokeColor(ContextCompat.getColor(context, selected ? R.color.colorPrimary : R.color.divider));
+        holder.card.setStrokeWidth(Math.max(1, Math.round(d * (selected ? 1.5f : 1f))));
 
         holder.itemView.setOnClickListener(v -> {
             if (selectionMode) {

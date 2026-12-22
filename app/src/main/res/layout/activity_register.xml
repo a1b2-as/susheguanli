@@ -1,58 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="Overdraw"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_auth"
-    android:orientation="vertical"
-    android:padding="10dp"
+    android:background="@color/page_bg"
+    android:fillViewport="true"
     tools:context=".auth.RegisterActivity">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="120dp"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/register"
-        android:textColor="@color/colorPrimaryDark"
-        android:textSize="30sp" />
+        android:orientation="vertical"
+        android:padding="20dp">
 
-    <ImageView
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:layout_gravity="center"
-        android:layout_marginBottom="20dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/img_dorm_logo" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/card_bg"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp">
 
-    <EditText
-        android:id="@+id/username"
-        style="@style/RegisterField"
-        android:autofillHints="username"
-        android:hint="@string/hint_username_rule"
-        android:inputType="text" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
 
-    <EditText
-        android:id="@+id/pwd"
-        style="@style/RegisterField"
-        android:autofillHints="password"
-        android:hint="@string/hint_password_rule"
-        android:inputType="textPassword" />
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center_horizontal"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/img_dorm_logo" />
 
-    <EditText
-        android:id="@+id/pwd2"
-        style="@style/RegisterField"
-        android:autofillHints="password"
-        android:hint="@string/hint_password_confirm"
-        android:inputType="textPassword" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="@string/register"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/registerBtn"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="15dp"
-        android:background="@drawable/login"
-        android:text="@string/register"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp" />
-</LinearLayout>
+                <EditText
+                    android:id="@+id/username"
+                    style="@style/RegisterField"
+                    android:layout_marginTop="20dp"
+                    android:autofillHints="username"
+                    android:hint="@string/hint_username_rule"
+                    android:inputType="text" />
+
+                <EditText
+                    android:id="@+id/pwd"
+                    style="@style/RegisterField"
+                    android:autofillHints="password"
+                    android:hint="@string/hint_password_rule"
+                    android:inputType="textPassword" />
+
+                <EditText
+                    android:id="@+id/pwd2"
+                    style="@style/RegisterField"
+                    android:autofillHints="password"
+                    android:hint="@string/hint_password_confirm"
+                    android:inputType="textPassword" />
+
+                <Button
+                    android:id="@+id/registerBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/login"
+                    android:text="@string/register"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>
