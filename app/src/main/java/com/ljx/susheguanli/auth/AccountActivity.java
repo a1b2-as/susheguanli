@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.ljx.susheguanli.R;
+import com.ljx.susheguanli.common.ThemePreferences;
 import com.ljx.susheguanli.data.entity.User;
 
 import java.util.Collections;
@@ -47,6 +48,20 @@ public class AccountActivity extends AppCompatActivity {
         currentRole.setText(session.roleDisplay());
 
         findViewById(R.id.btn_change_password).setOnClickListener(v -> showChangePasswordDialog());
+
+        RadioGroup themeGroup = findViewById(R.id.theme_group);
+        int currentMode = ThemePreferences.getMode(this);
+        themeGroup.check(currentMode == ThemePreferences.MODE_DARK ? R.id.theme_dark
+                : currentMode == ThemePreferences.MODE_LIGHT ? R.id.theme_light
+                : R.id.theme_system);
+        themeGroup.setOnCheckedChangeListener((g, checkedId) -> {
+            int mode = checkedId == R.id.theme_dark ? ThemePreferences.MODE_DARK
+                    : checkedId == R.id.theme_light ? ThemePreferences.MODE_LIGHT
+                    : ThemePreferences.MODE_SYSTEM;
+            if (mode != ThemePreferences.getMode(this)) {
+                ThemePreferences.setMode(this, mode);
+            }
+        });
 
         viewModel.message().observe(this, event -> {
             Integer msg = event.getContentIfNotHandled();

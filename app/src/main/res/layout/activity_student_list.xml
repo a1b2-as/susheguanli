@@ -114,7 +114,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/card_bg"
             app:cardCornerRadius="0dp"
             app:cardElevation="8dp"
             app:strokeColor="@color/divider"

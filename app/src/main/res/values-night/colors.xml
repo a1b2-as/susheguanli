@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 参考 vps-traffic 深色配色：柔和暗岩画布，不刺眼 -->
+    <color name="colorPrimary">#3B82F6</color>
+    <color name="colorPrimaryDark">#2563EB</color>
+    <color name="colorAccent">#FBBF24</color>
+
+    <color name="page_bg">#14161B</color>
+    <color name="card_bg">#1D2027</color>
+    <color name="track_bg">#2B2F37</color>
+    <color name="text_primary">#D8DBE0</color>
+    <color name="text_secondary">#959CA6</color>
+    <color name="tag_male">#3B82F6</color>
+    <color name="tag_female">#EC4899</color>
+    <color name="status_full">#F87171</color>
+    <color name="status_vacant">#4ADE80</color>
+    <color name="divider">#2B2F37</color>
+</resources>
